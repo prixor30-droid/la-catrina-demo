@@ -151,7 +151,7 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
             <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-texto/50" aria-hidden />
             <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar tacos, birria, nachos…"
               aria-label="Buscar en el menú"
-              className="min-h-[42px] w-full rounded-full border border-borde bg-tarjeta py-1.5 pl-10 pr-9 text-sm placeholder:text-texto/40 focus:border-c1 focus:outline-none" />
+              className="min-h-[42px] w-full rounded-full bg-tarjeta py-1.5 pl-10 pr-9 text-sm placeholder:text-texto/40 focus:outline-none focus:ring-1 focus:ring-c1/70" />
             {busqueda && (
               <button onClick={() => setBusqueda("")} aria-label="Limpiar búsqueda" className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-texto/60">
                 <X size={15} />
@@ -229,11 +229,12 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
 
         {/* Pedido fijo a la derecha (solo computador) */}
         <aside className="hidden lg:sticky lg:top-24 lg:col-span-4 lg:block lg:pt-5">
-          <div className="rounded-2xl border border-borde bg-tarjeta p-5">
-            <div className="flex items-baseline justify-between border-b border-borde pb-3">
+          <div className="overflow-hidden rounded-2xl bg-tarjeta">
+            <div className="flex items-baseline justify-between border-b border-borde px-5 py-4">
               <h2 className="font-titulo text-xl text-c3">Tu pedido</h2>
               <span className="text-xs text-texto/60">{cantidadTotal} {cantidadTotal === 1 ? "producto" : "productos"}</span>
             </div>
+            <div className="px-5 pb-5">
             {lineas.length === 0 ? (
               <p className="py-8 text-center text-sm text-texto/60">Toca <span className="font-bold text-c1">Agregar</span> en cualquier plato para armar tu pedido.</p>
             ) : (
@@ -261,6 +262,7 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
                 <button className="boton mt-4 w-full bg-c1 text-white" onClick={() => setAbierto(true)} disabled={!puedePedir}>{textoBoton}</button>
               </>
             )}
+            </div>
           </div>
         </aside>
       </div>
