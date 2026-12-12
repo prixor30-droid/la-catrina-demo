@@ -118,8 +118,8 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
           // Banner con el logo y la ambientación (solo La Catrina por ahora; luego será un campo por restaurante)
           <h1 className="relative">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={ruta("/img/banner-catrina.webp")} alt={`${r.nombre} ${r.subtitulo}`} className="h-56 w-full object-cover object-center sm:h-64 lg:h-96 lg:rounded-b-3xl" />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-fondo to-transparent" />
+            <img src={ruta("/img/banner-catrina.webp")} alt={`${r.nombre} ${r.subtitulo}`} className="h-[22rem] w-full object-cover object-center sm:h-[26rem] lg:h-[33rem]" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[30%] bg-gradient-to-t from-fondo via-fondo/75 to-transparent" />
           </h1>
         ) : (
           <div className="px-6 pt-8">
@@ -127,8 +127,8 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
             <p className="mt-1 text-sm font-extrabold uppercase tracking-[0.5em] text-c2">{r.subtitulo}</p>
           </div>
         )}
-        <div className="relative px-6 pb-6 pt-3">
-          <p className="mx-auto mt-2 max-w-xs text-sm text-texto/70">{r.horario_texto}</p>
+        <div className={`relative px-6 pb-6 ${r.slug === "lacatrina" ? "-mt-16 pt-0" : "pt-3"}`}>
+          <p className="mx-auto mt-2 max-w-xs text-sm font-semibold text-texto/85">{r.horario_texto}</p>
           {mesa && (
             <p className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full border border-c2 bg-fondo/70 px-4 py-1.5 text-sm font-extrabold text-c2">
               <Armchair size={16} aria-hidden /> Estás en la Mesa {mesa}
