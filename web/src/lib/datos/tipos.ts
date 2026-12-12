@@ -3,6 +3,7 @@ import type { Categoria, CuentaMesa, Datos, Estado, Pedido, Producto, Restaurant
 /** Lo que el cliente ve de su propio pedido. */
 export type Vista = {
   numero: number;
+  tipo: "domicilio" | "recoger";
   estado: Estado;
   pago: "contraentrega" | "transferencia";
   pago_confirmado: boolean;
@@ -15,6 +16,8 @@ export type Vista = {
 export type FormPedido = {
   nombre: string;
   telefono: string;
+  /** "domicilio" lo llevamos; "recoger" lo recoge el cliente en el local (sin dirección ni costo de envío). */
+  entrega: "domicilio" | "recoger";
   direccion: string;
   referencia: string;
   notas: string;

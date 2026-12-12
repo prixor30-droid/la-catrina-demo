@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
-import { Star, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Minus, Plus, Star, X } from "lucide-react";
 import { pesos } from "@/lib/formato";
 import type { Producto } from "@/lib/tipos";
 
@@ -9,9 +9,12 @@ type Props = {
   producto: Producto;
   /** La miniatura tocada: la foto crece desde ahí y vuelve a ella al cerrar. */
   origen: HTMLElement;
+  /** Cantidad que ya tiene en el pedido (0 si no está). */
   cant: number;
+  categoria: string;
   puedePedir: boolean;
-  onCambiar: (delta: number) => void;
+  /** Fija la cantidad de este plato en el pedido. */
+  onConfirmar: (cantidad: number) => void;
   onCerrar: () => void;
 };
 
@@ -19,7 +22,8 @@ const EASE_ABRIR = "cubic-bezier(0.2, 0.9, 0.25, 1.04)";
 const EASE_CERRAR = "cubic-bezier(0.5, 0, 0.75, 0)";
 
 /** Foto del plato en grande. Crece desde la tarjeta con un fondo difuminado y vuelve al cerrar. */
-export default function VisorFoto({ producto: p, origen, cant, puedePedir, onCambiar, onCerrar }: Props) {
+export default function VisorFoto({ producto: p, origen, cant, categoria, puedePedir, onConfirmar, onCerrar }: Props) {
+  const [n, setN] = useState(cant > 0 ? cant : 1);
   const fondo = useRef<HTMLDivElement>(null);
   const foto = useRef<HTMLDivElement>(null);
   const info = useRef<HTMLDivElement>(null);
@@ -82,29 +86,42 @@ export default function VisorFoto({ producto: p, origen, cant, puedePedir, onCam
       </button>
 
       <div className="w-full max-w-md" onClick={(e) => e.stopPropagation()}>
-        <div ref={foto} className="aspect-square w-full overflow-hidden rounded-[28px] shadow-2xl shadow-black/60">
+        <div ref={foto} className="relative aspect-[4/3] w-full overflow-hidden rounded-[28px] shadow-2xl shadow-black/60">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={p.imagen_url ?? ""} alt={p.nombre} className="h-full w-full object-cover" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/60 to-transparent" />
+          <div className="absolute bottom-3 left-4 flex items-center gap-2">
+            <span className="rounded-full bg-black/55 px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest text-c1 backdrop-blur">{categoria}</span>
+            {p.destacado && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-bold text-c3 backdrop-blur">
+                <Star size={12} className="fill-c3" aria-hidden /> Favorito
+              </span>
+            )}
+          </div>
         </div>
 
         <div ref={info} className="mt-4 rounded-2xl bg-tarjeta p-4">
-          <h3 className="flex items-center gap-2 text-lg font-extrabold leading-tight">
-            {p.nombre}
-            {p.destacado && <Star size={16} className="shrink-0 fill-c3 text-c3" aria-label="Favorito de la casa" />}
-          </h3>
-          <p className="mt-1 text-sm text-texto/70">{p.descripcion}</p>
-          <div className="mt-3 flex items-center justify-between gap-3">
-            <span className="text-xl font-extrabold text-c3">{pesos(p.precio)}</span>
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="text-lg font-extrabold leading-tight">{p.nombre}</h3>
+            <span className="shrink-0 text-xl font-extrabold text-c3">{pesos(p.precio)}</span>
+          </div>
+          <p className="mt-2 text-sm leading-relaxed text-texto/70">{p.descripcion}</p>
+          <div className="mt-4 flex items-center gap-3">
             {!p.disponible ? (
-              <span className="text-sm font-bold text-texto/60">Agotado</span>
-            ) : cant === 0 ? (
-              <button className="boton !min-h-[44px] !px-6 bg-c1 text-white" disabled={!puedePedir} onClick={() => onCambiar(1)}>Agregar</button>
+              <span className="w-full rounded-xl bg-white/5 py-3 text-center text-sm font-bold text-texto/60">Agotado por hoy</span>
             ) : (
-              <div className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-c1/60 bg-fondo px-1.5">
-                <button aria-label="Quitar uno" className="h-9 w-9 rounded-full bg-white/10 text-lg font-bold" onClick={() => onCambiar(-1)}>−</button>
-                <span className="w-6 text-center font-extrabold">{cant}</span>
-                <button aria-label="Agregar uno" className="h-9 w-9 rounded-full bg-c1 text-lg font-bold text-white" onClick={() => onCambiar(1)}>+</button>
-              </div>
+              <>
+                <div className="flex min-h-[50px] items-center gap-1 rounded-2xl border border-borde bg-fondo px-1.5">
+                  <button aria-label="Disminuir cantidad" className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 hover:bg-white/15" onClick={() => setN((x) => Math.max(1, x - 1))}><Minus size={16} /></button>
+                  <span className="w-7 text-center font-extrabold">{n}</span>
+                  <button aria-label="Aumentar cantidad" className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 hover:bg-white/15" onClick={() => setN((x) => Math.min(50, x + 1))}><Plus size={16} /></button>
+                </div>
+                <button disabled={!puedePedir} className="boton flex min-h-[50px] flex-1 items-center justify-between !rounded-2xl bg-c1 text-sm text-white"
+                  onClick={() => { onConfirmar(n); cerrar(); }}>
+                  <span className="whitespace-nowrap">{cant > 0 ? "Actualizar" : "Agregar"}</span>
+                  <span>{pesos(p.precio * n)}</span>
+                </button>
+              </>
             )}
           </div>
         </div>

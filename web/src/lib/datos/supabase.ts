@@ -24,7 +24,7 @@ export const backendSupabase: Backend = {
 
   async crearPedido(slug, f, items) {
     const { data, error } = await db().rpc("crear_pedido_domicilio", {
-      p_slug: slug, p_nombre: f.nombre, p_telefono: f.telefono, p_direccion: f.direccion,
+      p_slug: slug, p_entrega: f.entrega, p_nombre: f.nombre, p_telefono: f.telefono, p_direccion: f.direccion,
       p_referencia: f.referencia, p_pago: f.pago, p_notas: f.notas, p_items: items,
     });
     fallar(error);

@@ -6,7 +6,7 @@ import { api } from "@/lib/datos";
 import { pesos } from "@/lib/formato";
 import { ruta } from "@/lib/ruta";
 import { IconoCategoria } from "@/components/Iconos";
-import { Armchair, Receipt, Search, Star, X } from "lucide-react";
+import { Armchair, Bike, Receipt, Search, Star, Store, X } from "lucide-react";
 import type { Categoria, CuentaMesa, Producto, Restaurante } from "@/lib/tipos";
 import VisorFoto from "./VisorFoto";
 import { HojaCuenta, HojaPedidoMesa, estadoRonda } from "./HojasMesa";
@@ -25,6 +25,7 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
   const [verCuenta, setVerCuenta] = useState(false);
   const [categoria, setCategoria] = useState("todos");
   const [busqueda, setBusqueda] = useState("");
+  const [entrega, setEntrega] = useState<"domicilio" | "recoger">("domicilio");
   const [visor, setVisor] = useState<{ p: Producto; origen: HTMLElement } | null>(null);
   const [fueAbierta, setFueAbierta] = useState(false); // la mesa estuvo abierta y luego se cerró
   const [form, setForm] = useState({ nombre: "", telefono: "", direccion: "", referencia: "", notas: "", pago: "contraentrega" });
@@ -35,7 +36,8 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
   );
   const cantidadTotal = lineas.reduce((s, l) => s + l.cant, 0);
   const subtotal = lineas.reduce((s, l) => s + l.p.precio * l.cant, 0);
-  const total = subtotal + r.costo_domicilio;
+  const envio = entrega === "domicilio" ? r.costo_domicilio : 0;
+  const total = subtotal + envio;
 
   const q = busqueda.trim().toLowerCase();
   const coincide = (p: Producto) => !q || p.nombre.toLowerCase().includes(q) || p.descripcion.toLowerCase().includes(q);
@@ -76,13 +78,14 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
 
   async function enviar() {
     setError("");
-    if (!form.nombre.trim() || !form.direccion.trim() || form.telefono.replace(/\D/g, "").length < 7) {
-      setError("Completa tu nombre, teléfono y dirección.");
+    const sinDireccion = entrega === "domicilio" && !form.direccion.trim();
+    if (!form.nombre.trim() || sinDireccion || form.telefono.replace(/\D/g, "").length < 7) {
+      setError(entrega === "domicilio" ? "Completa tu nombre, teléfono y dirección." : "Completa tu nombre y teléfono.");
       return;
     }
     setEnviando(true);
     try {
-      const res = await api.crearPedido(r.slug, form, lineas.map((l) => ({ id: l.p.id, cantidad: l.cant, nota: "" })));
+      const res = await api.crearPedido(r.slug, { ...form, entrega }, lineas.map((l) => ({ id: l.p.id, cantidad: l.cant, nota: "" })));
       router.push(`/${r.slug}/pedido?id=${res.id}&t=${res.token}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo enviar el pedido.");
@@ -90,10 +93,25 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
     }
   }
 
+  const selectorEntrega = (
+    <div role="radiogroup" aria-label="Tipo de entrega" className="grid grid-cols-2 gap-1.5 rounded-2xl bg-fondo p-1">
+      {([
+        { v: "domicilio", t: "Domicilio", d: pesos(r.costo_domicilio), Icono: Bike },
+        { v: "recoger", t: "Recoger", d: "En el local · sin costo", Icono: Store },
+      ] as const).map(({ v, t, d, Icono }) => (
+        <button key={v} type="button" role="radio" aria-checked={entrega === v} onClick={() => setEntrega(v)}
+          className={`flex min-h-[52px] flex-col items-center justify-center rounded-xl px-2 py-1.5 text-center transition ${entrega === v ? "bg-c1 text-white shadow-md" : "text-texto/70 hover:text-texto"}`}>
+          <span className="inline-flex items-center gap-1.5 text-sm font-extrabold"><Icono size={15} aria-hidden /> {t}</span>
+          <span className={`text-[11px] ${entrega === v ? "text-white/80" : "text-texto/50"}`}>{d}</span>
+        </button>
+      ))}
+    </div>
+  );
+
   const tema = { "--c1": r.color_1, "--c2": r.color_2, "--c3": r.color_3 } as CSSProperties;
 
   return (
-    <div style={tema} className="mx-auto max-w-2xl pb-32 lg:max-w-6xl lg:pb-12">
+    <div style={tema} className="mx-auto max-w-2xl pb-44 lg:max-w-6xl lg:pb-28">
       {/* Encabezado */}
       <header className="relative overflow-hidden text-center">
         {/* Foto de fondo del encabezado (solo La Catrina por ahora; luego será un campo por restaurante) */}
@@ -147,9 +165,9 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
       )}
 
       {/* Categorías y buscador */}
-      <nav aria-label="Categorías del menú" className="sticky top-0 z-20 border-b border-borde bg-fondo/90 backdrop-blur">
-        <div className="space-y-2 px-4 pt-3 lg:flex lg:items-end lg:justify-between lg:gap-6 lg:space-y-0 lg:px-6">
-          <div className="relative lg:order-2 lg:mb-2 lg:w-72">
+      <div className="sticky top-0 z-20 border-b border-borde bg-fondo/90 backdrop-blur">
+        <div className="px-4 py-3 lg:flex lg:justify-end lg:px-6">
+          <div className="relative lg:w-80">
             <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-texto/50" aria-hidden />
             <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar tacos, birria, nachos…"
               aria-label="Buscar en el menú"
@@ -160,19 +178,8 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
               </button>
             )}
           </div>
-          <div className="no-scrollbar flex gap-1 overflow-x-auto lg:order-1">
-            {[{ id: "todos", nombre: "Todos", icono: "" }, ...categorias].map((c) => {
-              const activa = categoria === c.id;
-              return (
-                <button key={c.id} onClick={() => setCategoria(c.id)}
-                  className={`flex min-h-[44px] shrink-0 items-center gap-2 rounded-t-lg border-b-2 px-4 py-2 text-sm font-bold transition ${activa ? "border-c1 bg-white/5 text-texto" : "border-transparent text-texto/60 hover:text-texto"}`}>
-                  {c.icono && <IconoCategoria nombre={c.icono} className={activa ? "text-c1" : ""} />} {c.nombre}
-                </button>
-              );
-            })}
-          </div>
         </div>
-      </nav>
+      </div>
 
       <div className="lg:grid lg:grid-cols-12 lg:items-start lg:gap-8 lg:px-6">
         {/* Menú */}
@@ -260,9 +267,10 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
                     </li>
                   ))}
                 </ul>
+                {!mesa && <div className="mt-3">{selectorEntrega}</div>}
                 <div className="mt-3 space-y-1 border-t border-borde pt-3 text-sm">
                   <div className="flex justify-between text-texto/70"><span>Subtotal</span><span>{pesos(subtotal)}</span></div>
-                  {!mesa && <div className="flex justify-between text-texto/70"><span>Domicilio</span><span>{pesos(r.costo_domicilio)}</span></div>}
+                  {!mesa && entrega === "domicilio" && <div className="flex justify-between text-texto/70"><span>Domicilio</span><span>{pesos(r.costo_domicilio)}</span></div>}
                   <div className="flex justify-between text-lg font-extrabold text-c3"><span>Total</span><span>{pesos(mesa ? subtotal : total)}</span></div>
                 </div>
                 <button className="boton mt-4 w-full bg-c1 text-white" onClick={() => setAbierto(true)} disabled={!puedePedir}>{textoBoton}</button>
@@ -275,7 +283,8 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
 
       {visor && (
         <VisorFoto producto={visor.p} origen={visor.origen} cant={carrito[visor.p.id] ?? 0} puedePedir={!!puedePedir}
-          onCambiar={(d) => cambiar(visor.p.id, d)} onCerrar={() => setVisor(null)} />
+          categoria={categorias.find((c) => c.id === visor.p.categoria_id)?.nombre ?? ""}
+          onConfirmar={(n) => setCarrito((c) => ({ ...c, [visor.p.id]: n }))} onCerrar={() => setVisor(null)} />
       )}
 
       {r.slug === "lacatrina" && (
@@ -286,15 +295,27 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
         </footer>
       )}
 
-      {/* Barra del carrito */}
-      {cantidadTotal > 0 && !abierto && (
-        <div className="fixed inset-x-0 bottom-0 z-30 p-4 lg:hidden">
-          <button onClick={() => setAbierto(true)} className="boton mx-auto flex w-full max-w-2xl items-center justify-between bg-c1 text-white shadow-xl shadow-c1/30">
+      {/* Abajo, flotando: barra del pedido (celular) y menú de categorías */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex flex-col items-center gap-2.5 px-4 pb-4">
+        {cantidadTotal > 0 && !abierto && (
+          <button onClick={() => setAbierto(true)} className="boton pointer-events-auto flex w-full max-w-md items-center justify-between bg-c1 text-white shadow-xl shadow-c1/30 lg:hidden">
             <span>Ver pedido · {cantidadTotal} {cantidadTotal === 1 ? "producto" : "productos"}</span>
             <span>{pesos(subtotal)}</span>
           </button>
-        </div>
-      )}
+        )}
+        <nav aria-label="Categorías del menú" className="dock-vidrio no-scrollbar pointer-events-auto flex w-full max-w-md gap-1 overflow-x-auto rounded-full p-1.5">
+          {categorias.map((c) => {
+            const activa = categoria === c.id;
+            return (
+              <button key={c.id} aria-pressed={activa} onClick={() => setCategoria(activa ? "todos" : c.id)}
+                className={`flex min-h-[52px] min-w-[84px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-3 py-1.5 transition ${activa ? "dock-activo text-texto" : "text-texto/60 hover:text-texto"}`}>
+                <IconoCategoria nombre={c.icono} size={20} className={activa ? "text-c1" : ""} />
+                <span className="text-[11px] font-bold leading-none">{c.nombre}</span>
+              </button>
+            );
+          })}
+        </nav>
+      </div>
 
       {/* Hoja de pedido */}
       {mesa && abierto && cuenta?.abierta && (
@@ -333,25 +354,31 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
               ))}
             </ul>
 
+            <div className="mt-4">{selectorEntrega}</div>
+
             <div className="mt-3 space-y-1 text-sm">
               <div className="flex justify-between text-texto/70"><span>Subtotal</span><span>{pesos(subtotal)}</span></div>
-              <div className="flex justify-between text-texto/70"><span>Domicilio</span><span>{pesos(r.costo_domicilio)}</span></div>
+              {entrega === "domicilio" && <div className="flex justify-between text-texto/70"><span>Domicilio</span><span>{pesos(r.costo_domicilio)}</span></div>}
               <div className="flex justify-between text-lg font-extrabold text-c3"><span>Total</span><span>{pesos(total)}</span></div>
             </div>
 
-            <h3 className="mb-2 mt-6 font-extrabold">¿A dónde lo llevamos?</h3>
+            <h3 className="mb-2 mt-6 font-extrabold">{entrega === "domicilio" ? "¿A dónde lo llevamos?" : "¿Quién recoge?"}</h3>
             <div className="space-y-2">
               <input className="campo" placeholder="Tu nombre" value={form.nombre} onChange={set("nombre")} autoComplete="name" />
               <input className="campo" placeholder="Celular" inputMode="tel" value={form.telefono} onChange={set("telefono")} autoComplete="tel" />
-              <input className="campo" placeholder="Dirección" value={form.direccion} onChange={set("direccion")} autoComplete="street-address" />
-              <input className="campo" placeholder="Barrio o referencia (opcional)" value={form.referencia} onChange={set("referencia")} />
+              {entrega === "domicilio" && (
+                <>
+                  <input className="campo" placeholder="Dirección" value={form.direccion} onChange={set("direccion")} autoComplete="street-address" />
+                  <input className="campo" placeholder="Barrio o referencia (opcional)" value={form.referencia} onChange={set("referencia")} />
+                </>
+              )}
               <textarea className="campo" rows={2} placeholder="Notas del pedido, por ejemplo: sin cebolla (opcional)" value={form.notas} onChange={set("notas")} />
             </div>
 
             <h3 className="mb-2 mt-5 font-extrabold">Forma de pago</h3>
             <div className="grid gap-2">
               {[
-                { v: "contraentrega", t: "Pago contraentrega", d: "Pagas en efectivo cuando llegue tu pedido." },
+                { v: "contraentrega", t: entrega === "domicilio" ? "Pago contraentrega" : "Pago en el local", d: entrega === "domicilio" ? "Pagas en efectivo cuando llegue tu pedido." : "Pagas cuando recojas tu pedido." },
                 { v: "transferencia", t: "Transferencia anticipada", d: "Transfieres y envías el comprobante. Despachamos al confirmar el pago." },
               ].map((o) => (
                 <label key={o.v} className={`cursor-pointer rounded-xl border-2 p-3 ${form.pago === o.v ? "border-c2 bg-c2/10" : "border-borde"}`}>

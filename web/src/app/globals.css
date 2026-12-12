@@ -35,6 +35,20 @@ body {
 /* Titulos en Bebas Neue: mayusculas con algo de espaciado */
 .font-titulo { text-transform: uppercase; letter-spacing: 0.04em; font-size-adjust: none; zoom: 1.25; }
 
+/* Menu de categorias flotante: vidrio esmerilado */
+.dock-vidrio {
+  background: rgba(30, 24, 22, 0.72);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(250, 243, 235, 0.2);
+  box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.22), inset 0 -1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px rgba(0, 0, 0, 0.7);
+}
+.dock-activo {
+  background: radial-gradient(120% 100% at 50% 0%, rgba(250, 243, 235, 0.2) 0%, rgba(217, 27, 96, 0.26) 100%);
+  border: 1px solid rgba(255, 195, 220, 0.32);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 6px 16px rgba(217, 27, 96, 0.28);
+}
+
 /* Banderitas de papel picado */
 .papel-picado {
   height: 34px;

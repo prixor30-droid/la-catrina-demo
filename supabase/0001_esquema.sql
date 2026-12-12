@@ -66,7 +66,7 @@ create table pedidos (
   id uuid primary key default gen_random_uuid(),
   restaurante_id uuid not null references restaurantes on delete cascade,
   numero integer not null,                               -- consecutivo por restaurante
-  tipo text not null check (tipo in ('mesa','domicilio')),
+  tipo text not null check (tipo in ('mesa','domicilio','recoger')),
   mesa integer,
   estado text not null default 'nuevo'
     check (estado in ('esperando_pago','nuevo','preparando','listo','en_camino','entregado','cancelado')),
@@ -171,17 +171,20 @@ revoke insert, delete on pedidos, pedido_items from authenticated;
 -- ---------- Funciones públicas (RPC) ----------
 -- El cliente crea un pedido a domicilio. Los precios se toman de la base de datos.
 create function crear_pedido_domicilio(
-  p_slug text, p_nombre text, p_telefono text, p_direccion text,
+  p_slug text, p_entrega text, p_nombre text, p_telefono text, p_direccion text,
   p_referencia text, p_pago text, p_notas text, p_items jsonb
 ) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
   r restaurantes; v_id uuid; v_num int; v_token uuid; v_sub int := 0;
-  it jsonb; prod productos; v_cant int;
+  it jsonb; prod productos; v_cant int; v_envio int; v_tipo text;
 begin
   select * into r from restaurantes where slug = p_slug;
   if not found then raise exception 'Restaurante no encontrado'; end if;
   if not r.pedidos_activos then raise exception 'Por ahora no estamos recibiendo pedidos.'; end if;
+  if p_entrega not in ('domicilio','recoger') then raise exception 'Tipo de entrega inválido'; end if;
+  v_tipo := p_entrega;
+  v_envio := case when v_tipo = 'recoger' then 0 else r.costo_domicilio end;
   if p_pago not in ('contraentrega','transferencia') then raise exception 'Forma de pago inválida'; end if;
 
   p_nombre := left(trim(coalesce(p_nombre,'')), 80);
@@ -189,7 +192,8 @@ begin
   p_referencia := left(trim(coalesce(p_referencia,'')), 150);
   p_notas := left(trim(coalesce(p_notas,'')), 200);
   p_telefono := trim(coalesce(p_telefono,''));
-  if p_nombre = '' or p_direccion = '' or p_telefono !~ '^[0-9 +()-]{7,20}$' then
+  if v_tipo = 'recoger' then p_direccion := ''; p_referencia := ''; end if;
+  if p_nombre = '' or (v_tipo = 'domicilio' and p_direccion = '') or p_telefono !~ '^[0-9 +()-]{7,20}$' then
     raise exception 'Revisa tu nombre, teléfono y dirección.';
   end if;
   if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) not between 1 and 40 then
@@ -203,9 +207,9 @@ begin
 
   insert into pedidos (restaurante_id, numero, tipo, estado, pago, cliente_nombre, cliente_telefono,
                        cliente_direccion, cliente_referencia, notas, costo_domicilio)
-  values (r.id, 0, 'domicilio',
+  values (r.id, 0, v_tipo,
           case when p_pago = 'transferencia' then 'esperando_pago' else 'nuevo' end,
-          p_pago, p_nombre, p_telefono, p_direccion, p_referencia, p_notas, r.costo_domicilio)
+          p_pago, p_nombre, p_telefono, nullif(p_direccion,''), nullif(p_referencia,''), p_notas, v_envio)
   returning id, numero, token into v_id, v_num, v_token;
 
   for it in select * from jsonb_array_elements(p_items) loop
@@ -220,14 +224,14 @@ begin
   end loop;
 
   update pedidos set subtotal = v_sub, total = v_sub + costo_domicilio where id = v_id;
-  return jsonb_build_object('id', v_id, 'token', v_token, 'numero', v_num, 'total', v_sub + r.costo_domicilio);
-end $$;
+  return jsonb_build_object('id', v_id, 'token', v_token, 'numero', v_num, 'total', v_sub + v_envio);
+end $;
 
 -- El cliente consulta SU pedido con el id + el token que recibió
 create function ver_pedido(p_id uuid, p_token uuid) returns jsonb
 language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
-    'numero', p.numero, 'estado', p.estado, 'pago', p.pago, 'pago_confirmado', p.pago_confirmado,
+    'numero', p.numero, 'tipo', p.tipo, 'estado', p.estado, 'pago', p.pago, 'pago_confirmado', p.pago_confirmado,
     'subtotal', p.subtotal, 'costo_domicilio', p.costo_domicilio, 'total', p.total, 'creado', p.creado,
     'items', coalesce((select jsonb_agg(jsonb_build_object('nombre', i.nombre, 'cantidad', i.cantidad, 'precio', i.precio, 'nota', i.nota) order by i.id)
                        from pedido_items i where i.pedido_id = p.id), '[]'::jsonb))

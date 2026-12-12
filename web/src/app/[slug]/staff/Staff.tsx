@@ -161,7 +161,7 @@ export default function Staff({ slug }: { slug: string }) {
         <nav className="flex gap-1 overflow-x-auto px-3 pb-2">
           {vistas.map((v) => (
             <button key={v} onClick={() => setVista(v)} className={`relative shrink-0 rounded-full px-4 py-2 text-sm font-extrabold ${vista === v ? "bg-c1 text-white" : "bg-tarjeta text-texto/70"}`}>
-              {TITULO[v]}
+              {v === "domicilios" && datos.yo.rol !== "domiciliario" ? "Domicilios y recoger" : TITULO[v]}
               {v === "cocina" && porCocinar > 0 && <span className="ml-1.5 rounded-full bg-c3 px-1.5 text-xs text-black">{porCocinar}</span>}
               {v === "domicilios" && porConfirmar > 0 && <span className="ml-1.5 rounded-full bg-c3 px-1.5 text-xs text-black">{porConfirmar}</span>}
             </button>

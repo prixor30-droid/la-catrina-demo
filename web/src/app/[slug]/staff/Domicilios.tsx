@@ -1,7 +1,7 @@
 "use client";
 
 import { hace, pesos } from "@/lib/formato";
-import { Check, MapPin, Phone } from "lucide-react";
+import { Check, MapPin, Phone, Store } from "lucide-react";
 import type { Estado } from "@/lib/tipos";
 import type { Accion, Datos, PedidoConItems } from "./tipos";
 
@@ -13,6 +13,7 @@ const ETIQUETA: Record<Estado, string> = {
 function Tarjeta({ p, datos, actualizar }: { p: PedidoConItems; datos: Datos; actualizar: Accion }) {
   const domiciliarios = datos.equipo.filter((m) => m.rol === "domiciliario");
   const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.cliente_direccion ?? ""}`)}`;
+  const recoger = p.tipo === "recoger";
   const cobrarEnPuerta = p.pago === "contraentrega";
   const yo = datos.yo;
   const esDomiciliario = yo.rol === "domiciliario";
@@ -27,13 +28,19 @@ function Tarjeta({ p, datos, actualizar }: { p: PedidoConItems; datos: Datos; ac
         <span className="rounded-full bg-c2/20 px-3 py-1 text-xs font-extrabold text-c2">{ETIQUETA[p.estado]}</span>
       </div>
 
-      <p className="mt-2 flex items-start gap-2 text-sm">
-        <MapPin size={16} className="mt-0.5 shrink-0 text-c1" aria-hidden />
-        <span>
-        {p.cliente_direccion}{p.cliente_referencia && ` · ${p.cliente_referencia}`}{" "}
-        <a href={mapa} target="_blank" rel="noreferrer" className="font-bold text-c2 underline">Abrir mapa</a>
-        </span>
-      </p>
+      {recoger ? (
+        <p className="mt-2 flex items-center gap-2 text-sm font-bold text-c3">
+          <Store size={16} className="shrink-0" aria-hidden /> Recoge en el local
+        </p>
+      ) : (
+        <p className="mt-2 flex items-start gap-2 text-sm">
+          <MapPin size={16} className="mt-0.5 shrink-0 text-c1" aria-hidden />
+          <span>
+          {p.cliente_direccion}{p.cliente_referencia && ` · ${p.cliente_referencia}`}{" "}
+          <a href={mapa} target="_blank" rel="noreferrer" className="font-bold text-c2 underline">Abrir mapa</a>
+          </span>
+        </p>
+      )}
       <p className="flex items-center gap-2 text-sm">
         <Phone size={16} className="shrink-0 text-c1" aria-hidden />
         <a href={`tel:${p.cliente_telefono}`} className="font-bold text-c2 underline">{p.cliente_telefono}</a>
@@ -45,7 +52,7 @@ function Tarjeta({ p, datos, actualizar }: { p: PedidoConItems; datos: Datos; ac
       {p.notas && <p className="mt-1 text-xs italic text-c3">Nota: {p.notas}</p>}
 
       <p className={`mt-3 rounded-lg px-3 py-2 text-sm font-extrabold ${cobrarEnPuerta ? "bg-c3/15 text-c3" : p.pago_confirmado ? "bg-c2/15 text-c2" : "bg-c1/15 text-c1"}`}>
-        {cobrarEnPuerta ? `Cobrar en la puerta: ${pesos(p.total)}` : p.pago_confirmado ? <span className="inline-flex items-center gap-1.5"><Check size={16} aria-hidden /> Pagado por transferencia ({pesos(p.total)})</span> : `Transferencia por confirmar: ${pesos(p.total)}`}
+        {cobrarEnPuerta ? `${recoger ? "Cobrar en el local" : "Cobrar en la puerta"}: ${pesos(p.total)}` : p.pago_confirmado ? <span className="inline-flex items-center gap-1.5"><Check size={16} aria-hidden /> Pagado por transferencia ({pesos(p.total)})</span> : `Transferencia por confirmar: ${pesos(p.total)}`}
       </p>
 
       <div className="mt-3 flex flex-wrap gap-2">
@@ -61,7 +68,10 @@ function Tarjeta({ p, datos, actualizar }: { p: PedidoConItems; datos: Datos; ac
         )}
         {!esDomiciliario && p.estado === "nuevo" && <button className="boton flex-1 bg-c2 text-black" onClick={() => actualizar(p.id, { estado: "preparando" })}>Pasar a cocina</button>}
         {!esDomiciliario && p.estado === "preparando" && <button className="boton flex-1 bg-c2 text-black" onClick={() => actualizar(p.id, { estado: "listo" })}>Marcar listo</button>}
-        {!esDomiciliario && p.estado === "listo" && (
+        {!esDomiciliario && recoger && p.estado === "listo" && (
+          <button className="boton flex-1 bg-c2 text-black" onClick={() => actualizar(p.id, { estado: "entregado" })}>Entregado al cliente</button>
+        )}
+        {!esDomiciliario && !recoger && p.estado === "listo" && (
           <>
             {domiciliarios.length > 0 && (
               <select className="campo !w-auto flex-1" value={p.domiciliario_id ?? ""} onChange={(e) => actualizar(p.id, { domiciliario_id: e.target.value || null })}>
@@ -89,8 +99,9 @@ export default function Domicilios({ datos, actualizar }: { datos: Datos; actual
   const esDomiciliario = yo.rol === "domiciliario";
   // El domiciliario solo ve: pedidos listos sin asignar (o asignados a él) y los que lleva en camino
   const visibles = datos.pedidos.filter((p) => {
-    if (p.tipo !== "domicilio") return false;
+    if (p.tipo === "mesa") return false;
     if (!esDomiciliario) return true;
+    if (p.tipo === "recoger") return false;
     if (p.estado === "listo") return !p.domiciliario_id || p.domiciliario_id === yo.id;
     return p.domiciliario_id === yo.id && ["en_camino", "entregado"].includes(p.estado);
   });

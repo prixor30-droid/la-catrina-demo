@@ -50,7 +50,7 @@ export type Item = {
 export type Pedido = {
   id: string;
   numero: number;
-  tipo: "mesa" | "domicilio";
+  tipo: "mesa" | "domicilio" | "recoger";
   mesa: number | null;
   estado: Estado;
   pago: "contraentrega" | "transferencia" | null;

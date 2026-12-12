@@ -6,11 +6,12 @@ import { useSearchParams } from "next/navigation";
 import { ruta } from "@/lib/ruta";
 import { api } from "@/lib/datos";
 import type { Vista } from "@/lib/datos/tipos";
-import { ESTADO_CLIENTE, pesos } from "@/lib/formato";
+import { ESTADO_CLIENTE, ESTADO_RECOGER, pesos } from "@/lib/formato";
 import { Check } from "lucide-react";
 import type { Estado, Restaurante } from "@/lib/tipos";
 
-const PASOS: Estado[] = ["nuevo", "preparando", "listo", "en_camino", "entregado"];
+const PASOS_DOMICILIO: Estado[] = ["nuevo", "preparando", "listo", "en_camino", "entregado"];
+const PASOS_RECOGER: Estado[] = ["nuevo", "preparando", "listo", "entregado"];
 
 export default function Seguimiento({ slug }: { slug: string }) {
   const sp = useSearchParams();
@@ -39,7 +40,9 @@ export default function Seguimiento({ slug }: { slug: string }) {
   }, [id, token]);
 
   const tema = r ? ({ "--c1": r.color_1, "--c2": r.color_2, "--c3": r.color_3 } as CSSProperties) : undefined;
-  const info = p ? ESTADO_CLIENTE[p.estado] : null;
+  const recoger = p?.tipo === "recoger";
+  const PASOS = recoger ? PASOS_RECOGER : PASOS_DOMICILIO;
+  const info = p ? (recoger ? ESTADO_RECOGER[p.estado] : undefined) ?? ESTADO_CLIENTE[p.estado] : null;
   const paso = p ? PASOS.indexOf(p.estado) : -1;
 
   const waTexto = p ? encodeURIComponent(`Hola, soy el pedido #${p.numero}. Envío el comprobante de pago por ${pesos(p.total)}.`) : "";
@@ -95,10 +98,10 @@ export default function Seguimiento({ slug }: { slug: string }) {
                 </li>
               ))}
             </ul>
-            <div className="mt-3 flex justify-between border-t border-borde pt-2 text-texto/70"><span>Domicilio</span><span>{pesos(p.costo_domicilio)}</span></div>
+            {!recoger && <div className="mt-3 flex justify-between border-t border-borde pt-2 text-texto/70"><span>Domicilio</span><span>{pesos(p.costo_domicilio)}</span></div>}
             <div className="flex justify-between text-base font-extrabold text-c3"><span>Total</span><span>{pesos(p.total)}</span></div>
             <p className="mt-2 text-xs text-texto/60">
-              {p.pago === "contraentrega" ? "Pagas en efectivo cuando llegue tu pedido." : p.pago_confirmado ? <span className="inline-flex items-center gap-1"><Check size={14} aria-hidden /> Pago confirmado</span> : "Pago por transferencia pendiente de confirmar."}
+              {p.pago === "contraentrega" ? (recoger ? "Pagas en el local cuando recojas tu pedido." : "Pagas en efectivo cuando llegue tu pedido.") : p.pago_confirmado ? <span className="inline-flex items-center gap-1"><Check size={14} aria-hidden /> Pago confirmado</span> : "Pago por transferencia pendiente de confirmar."}
             </p>
           </div>
         </>

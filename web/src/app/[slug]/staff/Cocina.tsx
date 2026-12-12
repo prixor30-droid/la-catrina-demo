@@ -21,7 +21,7 @@ function Tiquete({ p, actualizar }: { p: PedidoConItems; actualizar: Accion }) {
   return (
     <article className="rounded-2xl border-2 border-borde bg-tarjeta p-3">
       <div className="flex items-center justify-between">
-        <p className="font-titulo text-xl">{p.tipo === "mesa" ? `Mesa ${p.mesa}` : `Domicilio #${p.numero}`}</p>
+        <p className="font-titulo text-xl">{p.tipo === "mesa" ? `Mesa ${p.mesa}` : p.tipo === "recoger" ? `Recoger #${p.numero}` : `Domicilio #${p.numero}`}</p>
         <span className="text-xs text-texto/60">{hace(p.creado)}</span>
       </div>
       <ul className="mt-2 space-y-1 text-sm">

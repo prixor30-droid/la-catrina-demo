@@ -13,6 +13,12 @@ export const ESTADO_CLIENTE: Record<Estado, { titulo: string; detalle: string }>
   cancelado: { titulo: "Cancelado", detalle: "Este pedido fue cancelado. Escríbenos si tienes dudas." },
 };
 
+/** Textos del seguimiento cuando el cliente recoge en el local. */
+export const ESTADO_RECOGER: Partial<Record<Estado, { titulo: string; detalle: string }>> = {
+  listo: { titulo: "Listo para recoger", detalle: "Tu pedido te espera en el local." },
+  entregado: { titulo: "Entregado", detalle: "¡Buen provecho!" },
+};
+
 export const hace = (iso: string) => {
   const min = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
   if (min < 1) return "ahora";

@@ -130,17 +130,18 @@ export const backendDemo: Backend = {
     if (slug !== a.r.slug) throw new Error("Restaurante no encontrado");
     if (!a.r.pedidos_activos) throw new Error("Por ahora no estamos recibiendo pedidos.");
     if (!PUEDE_PAGO.includes(f.pago)) throw new Error("Forma de pago inválida");
-    if (!f.nombre.trim() || !f.direccion.trim() || f.telefono.replace(/\D/g, "").length < 7) throw new Error("Revisa tu nombre, teléfono y dirección.");
+    const recoger = f.entrega === "recoger";
+    if (!f.nombre.trim() || (!recoger && !f.direccion.trim()) || f.telefono.replace(/\D/g, "").length < 7) throw new Error(recoger ? "Revisa tu nombre y teléfono." : "Revisa tu nombre, teléfono y dirección.");
     const id = uid();
     const items = armarItems(a, lineas, id, 1);
     const subtotal = sumar(items);
     const p: PedidoConItems = {
-      id, numero: ++a.seq, tipo: "domicilio", mesa: null,
+      id, numero: ++a.seq, tipo: recoger ? "recoger" : "domicilio", mesa: null,
       estado: f.pago === "transferencia" ? "esperando_pago" : "nuevo",
       pago: f.pago as "contraentrega" | "transferencia", pago_confirmado: false,
-      cliente_nombre: f.nombre.trim(), cliente_telefono: f.telefono.trim(), cliente_direccion: f.direccion.trim(),
-      cliente_referencia: f.referencia.trim(), notas: f.notas.trim(),
-      costo_domicilio: a.r.costo_domicilio, subtotal, total: subtotal + a.r.costo_domicilio,
+      cliente_nombre: f.nombre.trim(), cliente_telefono: f.telefono.trim(), cliente_direccion: recoger ? null : f.direccion.trim(),
+      cliente_referencia: recoger ? null : f.referencia.trim(), notas: f.notas.trim(),
+      costo_domicilio: recoger ? 0 : a.r.costo_domicilio, subtotal, total: subtotal + (recoger ? 0 : a.r.costo_domicilio),
       domiciliario_id: null, cerrado: false, ronda: 1, creado: new Date().toISOString(), items,
     };
     a.pedidos.push(p);
@@ -152,7 +153,7 @@ export const backendDemo: Backend = {
     const p = leer().pedidos.find((x) => x.id === id);
     if (!p) return null;
     const v: Vista = {
-      numero: p.numero, estado: p.estado, pago: p.pago ?? "contraentrega", pago_confirmado: p.pago_confirmado,
+      numero: p.numero, tipo: p.tipo === "recoger" ? "recoger" : "domicilio", estado: p.estado, pago: p.pago ?? "contraentrega", pago_confirmado: p.pago_confirmado,
       subtotal: p.subtotal, costo_domicilio: p.costo_domicilio, total: p.total,
       items: p.items.map((i) => ({ nombre: i.nombre, cantidad: i.cantidad, precio: i.precio, nota: i.nota })),
     };
