@@ -9,9 +9,13 @@ import { Calavera, IconoCategoria } from "@/components/Iconos";
 import { Armchair, Bike, Receipt, Search, Star, Store, X } from "lucide-react";
 import type { Categoria, CuentaMesa, Producto, Restaurante } from "@/lib/tipos";
 import VisorFoto from "./VisorFoto";
+import Bienvenida from "./Bienvenida";
 import { HojaCuenta, HojaPedidoMesa, estadoRonda } from "./HojasMesa";
 
 type Props = { restaurante: Restaurante; categorias: Categoria[]; productos: Producto[]; mesa?: number };
+
+// La bienvenida sale una vez cada vez que se abre la app; al volver desde el seguimiento del pedido no se repite.
+let introVista = false;
 
 export default function Catalogo({ restaurante: r, categorias, productos, mesa }: Props) {
   const router = useRouter();
@@ -25,10 +29,23 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
   const [verCuenta, setVerCuenta] = useState(false);
   const [categoria, setCategoria] = useState("todos");
   const [busqueda, setBusqueda] = useState("");
+  const [intro, setIntro] = useState<"on" | "saliendo" | "off">(r.slug === "lacatrina" && !introVista ? "on" : "off");
   const [entrega, setEntrega] = useState<"domicilio" | "recoger">("domicilio");
   const [visor, setVisor] = useState<{ p: Producto; origen: HTMLElement } | null>(null);
   const [fueAbierta, setFueAbierta] = useState(false); // la mesa estuvo abierta y luego se cerró
   const [form, setForm] = useState({ nombre: "", telefono: "", direccion: "", referencia: "", notas: "", pago: "contraentrega" });
+
+  useEffect(() => {
+    if (intro === "off") return;
+    const anterior = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = anterior; };
+  }, [intro]);
+
+  const entrarAlMenu = () => {
+    setIntro("saliendo");
+    setTimeout(() => { introVista = true; setIntro("off"); }, 1180);
+  };
 
   const lineas = useMemo(
     () => productos.filter((p) => carrito[p.id] > 0).map((p) => ({ p, cant: carrito[p.id] })),
@@ -111,7 +128,10 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
   const tema = { "--c1": r.color_1, "--c2": r.color_2, "--c3": r.color_3 } as CSSProperties;
 
   return (
-    <div style={tema} className="mx-auto max-w-2xl pb-44 lg:max-w-6xl lg:pb-28">
+    <>
+      {/* Fuera del contenedor animado: si no, su transform rompe el position: fixed */}
+      {intro !== "off" && <Bienvenida saliendo={intro === "saliendo"} onEntrar={entrarAlMenu} horario={r.horario_texto} />}
+    <div style={tema} className={`mx-auto max-w-2xl pb-44 lg:max-w-6xl lg:pb-28 ${intro !== "off" ? "intro-fondo" : ""} ${intro === "on" ? "intro-espera" : ""}`}>
       {/* Encabezado */}
       <header className="relative text-center">
         {r.slug === "lacatrina" ? (
@@ -396,5 +416,6 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
         </div>
       )}
     </div>
+    </>
   );
 }
