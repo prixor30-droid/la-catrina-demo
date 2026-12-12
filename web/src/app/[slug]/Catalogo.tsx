@@ -8,6 +8,7 @@ import { ruta } from "@/lib/ruta";
 import { IconoCategoria } from "@/components/Iconos";
 import { Armchair, Receipt, Search, Star, X } from "lucide-react";
 import type { Categoria, CuentaMesa, Producto, Restaurante } from "@/lib/tipos";
+import VisorFoto from "./VisorFoto";
 import { HojaCuenta, HojaPedidoMesa, estadoRonda } from "./HojasMesa";
 
 type Props = { restaurante: Restaurante; categorias: Categoria[]; productos: Producto[]; mesa?: number };
@@ -24,6 +25,7 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
   const [verCuenta, setVerCuenta] = useState(false);
   const [categoria, setCategoria] = useState("todos");
   const [busqueda, setBusqueda] = useState("");
+  const [visor, setVisor] = useState<{ p: Producto; origen: HTMLElement } | null>(null);
   const [fueAbierta, setFueAbierta] = useState(false); // la mesa estuvo abierta y luego se cerró
   const [form, setForm] = useState({ nombre: "", telefono: "", direccion: "", referencia: "", notas: "", pago: "contraentrega" });
 
@@ -192,9 +194,13 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
                   const cant = carrito[p.id] ?? 0;
                   return (
                     <article key={p.id} className={`flex gap-3 overflow-hidden rounded-2xl bg-tarjeta transition hover:bg-white/[0.04] ${!p.disponible ? "opacity-50" : ""}`}>
-                      <div className="flex min-h-[104px] w-[104px] shrink-0 items-center justify-center self-stretch overflow-hidden bg-gradient-to-br from-c1/30 to-c2/30 lg:w-32">
+                      <div className="group relative flex min-h-[104px] w-[104px] shrink-0 items-center justify-center self-stretch overflow-hidden bg-gradient-to-br from-c1/30 to-c2/30 lg:w-32">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        {p.imagen_url ? <img src={p.imagen_url} alt={p.nombre} loading="lazy" className="h-full w-full object-cover" /> : <IconoCategoria nombre={c.icono} size={34} className="text-c3/80" />}
+                        {p.imagen_url ? <img src={p.imagen_url} alt={p.nombre} loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" /> : <IconoCategoria nombre={c.icono} size={34} className="text-c3/80" />}
+                        {p.imagen_url && (
+                          <button type="button" aria-label={`Ver foto de ${p.nombre}`} className="absolute inset-0 cursor-zoom-in"
+                            onClick={(e) => setVisor({ p, origen: e.currentTarget.parentElement as HTMLElement })} />
+                        )}
                       </div>
                       <div className="flex min-w-0 flex-1 flex-col py-3 pr-3">
                         <h3 className="flex items-center gap-1.5 font-extrabold leading-tight">
@@ -266,6 +272,11 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
           </div>
         </aside>
       </div>
+
+      {visor && (
+        <VisorFoto producto={visor.p} origen={visor.origen} cant={carrito[visor.p.id] ?? 0} puedePedir={!!puedePedir}
+          onCambiar={(d) => cambiar(visor.p.id, d)} onCerrar={() => setVisor(null)} />
+      )}
 
       {r.slug === "lacatrina" && (
         <footer className="mt-10 px-6 text-center">
