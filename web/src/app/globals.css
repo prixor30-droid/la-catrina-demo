@@ -32,6 +32,9 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Titulos en Bebas Neue: mayusculas con algo de espaciado */
+.font-titulo { text-transform: uppercase; letter-spacing: 0.04em; font-size-adjust: none; }
+
 /* Banderitas de papel picado */
 .papel-picado {
   height: 34px;

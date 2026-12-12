@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito, Rye, Kaushan_Script } from "next/font/google";
+import { DM_Sans, Bebas_Neue, Kaushan_Script } from "next/font/google";
 import "./globals.css";
 
-const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"] });
-const rye = Rye({ variable: "--font-rye", subsets: ["latin"], weight: "400" });
+const nunito = DM_Sans({ variable: "--font-nunito", subsets: ["latin"] });
+const rye = Bebas_Neue({ variable: "--font-rye", subsets: ["latin"], weight: "400" });
 const script = Kaushan_Script({ variable: "--font-script", subsets: ["latin"], weight: "400" });
 
 export const metadata: Metadata = {
