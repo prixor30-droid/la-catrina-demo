@@ -110,8 +110,6 @@ body {
   opacity: 0.07;
   mix-blend-mode: overlay;
 }
-.intro-oro { background: linear-gradient(110deg, #b98a3e 10%, #f3dca4 45%, #d9aa55 62%, #a8782e 92%); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: intro-brillo 7s linear infinite; }
-@keyframes intro-brillo { to { background-position: 200% center; } }
-.intro-boton { border: 1px solid rgba(217, 170, 85, 0.55); color: #f3dca4; transition: background-color .35s ease, color .35s ease, letter-spacing .35s ease, border-color .35s ease; }
-.intro-boton:hover { background: #d9aa55; color: #120e0d; border-color: #d9aa55; letter-spacing: 0.34em; }
-@media (prefers-reduced-motion: reduce) { .intro-oro { animation: none; } }
+.intro-boton { transition: transform .15s ease, filter .25s ease; }
+.intro-boton:hover { filter: brightness(1.1); }
+.intro-boton:active { transform: scale(0.97); }

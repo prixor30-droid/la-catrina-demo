@@ -130,7 +130,7 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
   return (
     <>
       {/* Fuera del contenedor animado: si no, su transform rompe el position: fixed */}
-      {intro !== "off" && <Bienvenida saliendo={intro === "saliendo"} onEntrar={entrarAlMenu} horario={r.horario_texto} />}
+      {intro !== "off" && <Bienvenida saliendo={intro === "saliendo"} onEntrar={entrarAlMenu} />}
     <div style={tema} className={`mx-auto max-w-2xl pb-44 lg:max-w-6xl lg:pb-28 ${intro !== "off" ? "intro-fondo" : ""} ${intro === "on" ? "intro-espera" : ""}`}>
       {/* Encabezado */}
       <header className="relative text-center">
