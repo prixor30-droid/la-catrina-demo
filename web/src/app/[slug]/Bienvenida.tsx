@@ -2,16 +2,6 @@
 
 import { ruta } from "@/lib/ruta";
 
-/** Esquina ornamental del marco dorado. */
-function Esquina({ clase }: { clase: string }) {
-  return (
-    <svg aria-hidden viewBox="0 0 40 40" className={`pointer-events-none absolute h-7 w-7 text-[#d9aa55]/70 sm:h-9 sm:w-9 ${clase}`} fill="none" stroke="currentColor" strokeWidth="1">
-      <path d="M1 39V8Q1 1 8 1H39" />
-      <path d="M8 39V14Q8 8 14 8H39" opacity=".45" />
-    </svg>
-  );
-}
-
 /** Pantalla de bienvenida: una cortina que cubre el menu y sube al tocar el boton. */
 export default function Bienvenida({ saliendo, onEntrar, horario }: { saliendo: boolean; onEntrar: () => void; horario: string }) {
   return (
@@ -23,14 +13,6 @@ export default function Bienvenida({ saliendo, onEntrar, horario }: { saliendo: 
         className="intro-ambiente pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.22] saturate-[0.55] sepia-[0.35]" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(8,6,5,0.35)_0%,#080605_80%)]" />
       <div className="intro-grano pointer-events-none absolute inset-0" />
-
-      {/* Marco de filete doble con esquinas */}
-      <div className="pointer-events-none absolute inset-4 border border-[#d9aa55]/25 sm:inset-8" />
-      <div className="pointer-events-none absolute inset-[1.35rem] border border-[#d9aa55]/10 sm:inset-[2.35rem]" />
-      <Esquina clase="left-4 top-4 sm:left-8 sm:top-8" />
-      <Esquina clase="right-4 top-4 -scale-x-100 sm:right-8 sm:top-8" />
-      <Esquina clase="bottom-4 left-4 -scale-y-100 sm:bottom-8 sm:left-8" />
-      <Esquina clase="bottom-4 right-4 -scale-100 sm:bottom-8 sm:right-8" />
 
       <p className="intro-1 relative z-10 text-[10px] font-medium uppercase tracking-[0.5em] text-[#d9aa55]/80">Cocina mexicana</p>
 

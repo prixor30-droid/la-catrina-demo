@@ -61,14 +61,6 @@ body {
   transition: transform 1.15s cubic-bezier(0.77, 0, 0.175, 1);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95);
 }
-.intro-cortina::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent 5%, #f2a93b 35%, #d91b60 50%, #f2a93b 65%, transparent 95%);
-  opacity: 0.85;
-}
 .intro-cortina.intro-salida { transform: translateY(-105%); pointer-events: none; }
 .intro-fondo { transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.95s ease; }
 .intro-espera { transform: translateY(42px) scale(0.96); opacity: 0.35; }
