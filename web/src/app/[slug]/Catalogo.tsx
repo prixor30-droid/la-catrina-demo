@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { api } from "@/lib/datos";
 import { pesos } from "@/lib/formato";
 import { ruta } from "@/lib/ruta";
-import { IconoCategoria } from "@/components/Iconos";
+import { Calavera, IconoCategoria } from "@/components/Iconos";
 import { Armchair, Bike, Receipt, Search, Star, Store, X } from "lucide-react";
 import type { Categoria, CuentaMesa, Producto, Restaurante } from "@/lib/tipos";
 import VisorFoto from "./VisorFoto";
@@ -113,27 +113,21 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
   return (
     <div style={tema} className="mx-auto max-w-2xl pb-44 lg:max-w-6xl lg:pb-28">
       {/* Encabezado */}
-      <header className="relative overflow-hidden text-center">
-        {/* Foto de fondo del encabezado (solo La Catrina por ahora; luego será un campo por restaurante) */}
-        {r.slug === "lacatrina" && (
-          <>
+      <header className="relative text-center">
+        {r.slug === "lacatrina" ? (
+          // Banner con el logo y la ambientación (solo La Catrina por ahora; luego será un campo por restaurante)
+          <h1 className="relative">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={ruta("/img/hero-birria.webp")} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-45" />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-fondo/30 via-fondo/20 to-fondo" />
-          </>
+            <img src={ruta("/img/banner-catrina.webp")} alt={`${r.nombre} ${r.subtitulo}`} className="h-56 w-full object-cover object-center sm:h-64 lg:h-96 lg:rounded-b-3xl" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-fondo to-transparent" />
+          </h1>
+        ) : (
+          <div className="px-6 pt-8">
+            <h1 className="font-script text-6xl leading-none text-white drop-shadow sm:text-7xl">{r.nombre}</h1>
+            <p className="mt-1 text-sm font-extrabold uppercase tracking-[0.5em] text-c2">{r.subtitulo}</p>
+          </div>
         )}
-        <div className="relative px-6 pb-8 pt-8">
-          {r.slug === "lacatrina" ? (
-            <h1>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={ruta("/img/logo-catrina.png")} alt={`${r.nombre} ${r.subtitulo}`} className="mx-auto w-60 mix-blend-screen sm:w-72" />
-            </h1>
-          ) : (
-            <>
-              <h1 className="font-script text-6xl leading-none text-white drop-shadow sm:text-7xl">{r.nombre}</h1>
-              <p className="mt-1 text-sm font-extrabold uppercase tracking-[0.5em] text-c2">{r.subtitulo}</p>
-            </>
-          )}
+        <div className="relative px-6 pb-6 pt-3">
           <p className="mx-auto mt-2 max-w-xs text-sm text-texto/70">{r.horario_texto}</p>
           {mesa && (
             <p className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full border border-c2 bg-fondo/70 px-4 py-1.5 text-sm font-extrabold text-c2">
@@ -193,7 +187,8 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
           )}
           {secciones.map(({ c, items }) => (
             <section key={c.id} id={`cat-${c.id}`}>
-              <h2 className="mb-3 flex items-baseline gap-2 font-titulo text-2xl text-c1">
+              <h2 className="mb-3 flex items-center gap-2 font-titulo text-2xl text-c1">
+                <Calavera nombre={c.icono} size={26} className="shrink-0" />
                 {c.nombre} <span className="text-xs font-semibold text-texto/50">({items.length})</span>
               </h2>
               <div className="grid gap-3 lg:grid-cols-2">
@@ -292,7 +287,7 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={ruta("/img/calavera-sombrero.webp")} alt="" aria-hidden className="mx-auto w-28 mix-blend-screen" />
           <p className="mt-2 text-xs text-texto/50">{r.nombre} {r.subtitulo} · {r.horario_texto}</p>
-          <p className="mt-1 text-[10px] text-texto/30">Iconos: Iconaut, Griddy Icons y Streamline (CC BY 4.0)</p>
+          <p className="mt-1 text-[10px] text-texto/30">Iconos: Iconaut, Griddy Icons, Streamline (CC BY 4.0) y Game-icons.net (CC BY 3.0)</p>
         </footer>
       )}
 
