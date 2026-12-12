@@ -33,7 +33,7 @@ body {
 }
 
 /* Titulos en Bebas Neue: mayusculas con algo de espaciado */
-.font-titulo { text-transform: uppercase; letter-spacing: 0.04em; font-size-adjust: none; }
+.font-titulo { text-transform: uppercase; letter-spacing: 0.04em; font-size-adjust: none; zoom: 1.25; }
 
 /* Banderitas de papel picado */
 .papel-picado {
