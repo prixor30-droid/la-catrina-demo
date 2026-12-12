@@ -292,6 +292,7 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={ruta("/img/calavera-sombrero.webp")} alt="" aria-hidden className="mx-auto w-28 mix-blend-screen" />
           <p className="mt-2 text-xs text-texto/50">{r.nombre} {r.subtitulo} · {r.horario_texto}</p>
+          <p className="mt-1 text-[10px] text-texto/30">Iconos: Iconaut, Griddy Icons y Streamline (CC BY 4.0)</p>
         </footer>
       )}
 
