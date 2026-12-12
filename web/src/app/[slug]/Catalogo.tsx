@@ -191,12 +191,12 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
                 {items.map((p) => {
                   const cant = carrito[p.id] ?? 0;
                   return (
-                    <article key={p.id} className={`flex gap-3 rounded-2xl border border-borde bg-tarjeta p-3 transition hover:border-c1/40 ${!p.disponible ? "opacity-50" : ""}`}>
-                      <div className="flex h-[88px] w-[88px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-c1/30 to-c2/30 lg:h-28 lg:w-28">
+                    <article key={p.id} className={`flex gap-3 overflow-hidden rounded-2xl bg-tarjeta transition hover:bg-white/[0.04] ${!p.disponible ? "opacity-50" : ""}`}>
+                      <div className="flex min-h-[104px] w-[104px] shrink-0 items-center justify-center self-stretch overflow-hidden bg-gradient-to-br from-c1/30 to-c2/30 lg:w-32">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         {p.imagen_url ? <img src={p.imagen_url} alt={p.nombre} loading="lazy" className="h-full w-full object-cover" /> : <IconoCategoria nombre={c.icono} size={34} className="text-c3/80" />}
                       </div>
-                      <div className="flex min-w-0 flex-1 flex-col">
+                      <div className="flex min-w-0 flex-1 flex-col py-3 pr-3">
                         <h3 className="flex items-center gap-1.5 font-extrabold leading-tight">
                           {p.nombre}
                           {p.destacado && <Star size={14} className="shrink-0 fill-c3 text-c3" aria-label="Favorito de la casa" />}
