@@ -119,3 +119,16 @@ body {
 @keyframes intro-medallon { from { opacity: 0; transform: scale(0.86); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
 .intro-medallon { opacity: 0; animation: intro-medallon 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards; }
 @media (prefers-reduced-motion: reduce) { .intro-item, .intro-medallon { animation: none; opacity: 1; } }
+
+/* Carrusel de categoria: el plato activo sale del recuadro con un rebote suave */
+.carrusel-plato {
+  transform: translate(-50%, 0) scale(0.86);
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.5));
+  transition: transform 0.6s cubic-bezier(0.34, 1.7, 0.5, 1), filter 0.5s;
+}
+.carrusel-plato.activo {
+  transform: translate(-50%, -34px) scale(1.14);
+  filter: drop-shadow(0 22px 20px rgba(0, 0, 0, 0.7));
+}
+.carrusel-activa { box-shadow: 0 0 0 1px rgb(217 27 96 / 0.35), 0 12px 34px -10px rgb(217 27 96 / 0.35); }
+@media (prefers-reduced-motion: reduce) { .carrusel-plato { transition: none; } }

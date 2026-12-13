@@ -10,6 +10,7 @@ import { Armchair, Bike, Receipt, Search, Star, Store, X } from "lucide-react";
 import type { Categoria, CuentaMesa, Producto, Restaurante } from "@/lib/tipos";
 import VisorFoto from "./VisorFoto";
 import Bienvenida from "./Bienvenida";
+import Carrusel from "./Carrusel";
 import { HojaCuenta, HojaPedidoMesa, estadoRonda } from "./HojasMesa";
 
 type Props = { restaurante: Restaurante; categorias: Categoria[]; productos: Producto[]; mesa?: number };
@@ -219,6 +220,10 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
                 <Calavera nombre={c.icono} size={26} className="shrink-0" />
                 {c.nombre} <span className="text-xs font-semibold text-texto/50">({items.length})</span>
               </h2>
+              {categoria !== "todos" && !q ? (
+                <Carrusel key={c.id} items={items} icono={c.icono} carrito={carrito} puedePedir={!!puedePedir} cambiar={cambiar}
+                  onFoto={(p, origen) => setVisor({ p, origen })} />
+              ) : (
               <div className="grid gap-3 lg:grid-cols-2">
                 {items.map((p) => {
                   const cant = carrito[p.id] ?? 0;
@@ -260,6 +265,7 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
                   );
                 })}
               </div>
+              )}
             </section>
           ))}
         </main>
