@@ -4,7 +4,7 @@ import type { CuentaMesa, Item, Miembro, PedidoConItems, Producto, Restaurante, 
 import type { Backend, Cambios, LineaEnvio, Vista } from "./tipos";
 import { ruta } from "@/lib/ruta";
 
-const KEY = "catrina-demo-v4";
+const KEY = "catrina-demo-v5";
 const ROL_KEY = "catrina-demo-rol";
 
 type Almacen = { r: Restaurante; categorias: Categoria[]; productos: Producto[]; pedidos: PedidoConItems[]; equipo: Miembro[]; seq: number; mesas: { mesa: number; llamando: boolean }[] };
@@ -29,7 +29,7 @@ function semilla(): Almacen {
   const productos = [
     { ...p("p1", "c1", "Taco individual de birria", "Birria de res jugosa en tortilla dorada con queso, cebolla y cilantro.", 6500, 1), imagen_url: ruta("/img/taco-birria-recorte.webp") },
     { ...p("p2", "c1", "Tacos de birria x3", "Tres tacos de birria para acompañar con consomé.", 18000, 2), imagen_url: ruta("/img/tacos-birria-x3-recorte.webp") },
-    { ...p("p3", "c1", "Taco individual de pollo", "Pollo desmechado con salsa verde, cebolla morada y cilantro.", 7000, 3), imagen_url: ruta("/img/taco-pollo.webp") },
+    { ...p("p3", "c1", "Taco individual de pollo", "Pollo desmechado con salsa verde, cebolla morada y cilantro.", 7000, 3), imagen_url: ruta("/img/taco-pollo-recorte.webp") },
     { ...p("p4", "c1", "Tacos de pollo x3", "Tres tacos de pollo desmechado con cebolla morada, y salsa verde y roja para acompañar.", 19000, 4), imagen_url: ruta("/img/tacos-pollo-x3.webp") },
     { ...p("p5", "c2", "Burritos mixtos", "Tortilla grande rellena de carne, pollo, arroz, frijol negro y queso fundido.", 13000, 1), imagen_url: ruta("/img/burrito-mixto.webp") },
     { ...p("p6", "c2", "Mega burrito mixto", "La versión gigante, desbordando carne, pollo, arroz, frijol y queso fundido.", 20000, 2), imagen_url: ruta("/img/mega-burrito.webp") },
