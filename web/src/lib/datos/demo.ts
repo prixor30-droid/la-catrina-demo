@@ -4,7 +4,7 @@ import type { CuentaMesa, Item, Miembro, PedidoConItems, Producto, Restaurante, 
 import type { Backend, Cambios, LineaEnvio, Vista } from "./tipos";
 import { ruta } from "@/lib/ruta";
 
-const KEY = "catrina-demo-v2";
+const KEY = "catrina-demo-v3";
 const ROL_KEY = "catrina-demo-rol";
 
 type Almacen = { r: Restaurante; categorias: Categoria[]; productos: Producto[]; pedidos: PedidoConItems[]; equipo: Miembro[]; seq: number; mesas: { mesa: number; llamando: boolean }[] };
@@ -27,7 +27,7 @@ function semilla(): Almacen {
   const p = (id: string, cat: string, nombre: string, descripcion: string, precio: number, orden: number): Producto =>
     ({ id, categoria_id: cat, nombre, descripcion, precio, imagen_url: null, destacado: false, disponible: true, orden });
   const productos = [
-    { ...p("p1", "c1", "Taco individual de birria", "Birria de res jugosa en tortilla dorada con queso, cebolla y cilantro.", 6500, 1), imagen_url: ruta("/img/taco-birria.webp") },
+    { ...p("p1", "c1", "Taco individual de birria", "Birria de res jugosa en tortilla dorada con queso, cebolla y cilantro.", 6500, 1), imagen_url: ruta("/img/taco-birria-recorte.webp") },
     { ...p("p2", "c1", "Tacos de birria x3", "Tres tacos de birria para acompañar con consomé.", 18000, 2), imagen_url: ruta("/img/tacos-birria-x3.webp") },
     { ...p("p3", "c1", "Taco individual de pollo", "Pollo desmechado con salsa verde, cebolla morada y cilantro.", 7000, 3), imagen_url: ruta("/img/taco-pollo.webp") },
     { ...p("p4", "c1", "Tacos de pollo x3", "Tres tacos de pollo desmechado con cebolla morada, y salsa verde y roja para acompañar.", 19000, 4), imagen_url: ruta("/img/tacos-pollo-x3.webp") },

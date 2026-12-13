@@ -87,8 +87,9 @@ export default function VisorFoto({ producto: p, origen, cant, categoria, puedeP
 
       <div className="w-full max-w-md" onClick={(e) => e.stopPropagation()}>
         <div ref={foto} className="relative aspect-[4/3] w-full overflow-hidden rounded-[28px] shadow-2xl shadow-black/60">
+          {p.imagen_url?.endsWith("-recorte.webp") && <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,#3a2b24,#150f0d)]" />}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={p.imagen_url ?? ""} alt={p.nombre} className="h-full w-full object-cover" />
+          <img src={p.imagen_url ?? ""} alt={p.nombre} className={p.imagen_url?.endsWith("-recorte.webp") ? "relative h-full w-full object-contain p-3" : "h-full w-full object-cover"} />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/60 to-transparent" />
           <div className="absolute bottom-3 left-4 flex items-center gap-2">
             <span className="rounded-full bg-black/55 px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest text-c1 backdrop-blur">{categoria}</span>

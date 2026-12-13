@@ -222,11 +222,12 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
               <div className="grid gap-3 lg:grid-cols-2">
                 {items.map((p) => {
                   const cant = carrito[p.id] ?? 0;
+                  const recorte = !!p.imagen_url?.endsWith("-recorte.webp");
                   return (
-                    <article key={p.id} className={`flex gap-3 overflow-hidden rounded-2xl bg-tarjeta transition hover:bg-white/[0.04] ${!p.disponible ? "opacity-50" : ""}`}>
-                      <div className="group relative flex min-h-[104px] w-[104px] shrink-0 items-center justify-center self-stretch overflow-hidden bg-gradient-to-br from-c1/30 to-c2/30 lg:w-32">
+                    <article key={p.id} className={`flex gap-3 rounded-2xl bg-tarjeta transition hover:bg-white/[0.04] ${recorte ? "" : "overflow-hidden"} ${!p.disponible ? "opacity-50" : ""}`}>
+                      <div className={`group relative flex min-h-[104px] w-[104px] shrink-0 items-center justify-center self-stretch lg:w-32 ${recorte ? "" : "overflow-hidden bg-gradient-to-br from-c1/30 to-c2/30"}`}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        {p.imagen_url ? <img src={p.imagen_url} alt={p.nombre} loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" /> : <IconoCategoria nombre={c.icono} size={34} className="text-c3/80" />}
+                        {p.imagen_url ? <img src={p.imagen_url} alt={p.nombre} loading="lazy" className={recorte ? "pointer-events-none absolute -left-4 top-1/2 z-10 w-[128px] -translate-y-1/2 max-w-none drop-shadow-[0_10px_14px_rgba(0,0,0,0.6)] transition duration-300 group-hover:scale-105 lg:w-[150px]" : "h-full w-full object-cover transition duration-300 group-hover:scale-105"} /> : <IconoCategoria nombre={c.icono} size={34} className="text-c3/80" />}
                         {p.imagen_url && (
                           <button type="button" aria-label={`Ver foto de ${p.nombre}`} className="absolute inset-0 cursor-zoom-in"
                             onClick={(e) => setVisor({ p, origen: e.currentTarget.parentElement as HTMLElement })} />
