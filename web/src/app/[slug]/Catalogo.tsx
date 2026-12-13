@@ -203,9 +203,13 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
             <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-texto/50" aria-hidden />
             <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar tacos, birria, nachos…"
               aria-label="Buscar en el menú"
-              className="min-h-[42px] w-full rounded-full bg-tarjeta py-1.5 pl-10 pr-9 text-sm placeholder:text-texto/40 focus:outline-none focus:ring-1 focus:ring-c1/70" />
+              className="min-h-[42px] w-full rounded-full bg-tarjeta py-1.5 pl-10 pr-[5.5rem] text-sm placeholder:text-texto/40 focus:outline-none focus:ring-1 focus:ring-c1/70" />
+            {r.slug === "lacatrina" && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={ruta("/img/medallon-catrina.webp")} alt="" aria-hidden className="pointer-events-none absolute -right-1 top-0 z-10 h-[78px] w-auto object-cover drop-shadow-[0_8px_10px_rgba(0,0,0,0.65)]" style={{ aspectRatio: "864 / 840" }} />
+            )}
             {busqueda && (
-              <button onClick={() => setBusqueda("")} aria-label="Limpiar búsqueda" className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-texto/60">
+              <button onClick={() => setBusqueda("")} aria-label="Limpiar búsqueda" className="absolute right-[5.2rem] top-1/2 -translate-y-1/2 p-1 text-texto/60">
                 <X size={15} />
               </button>
             )}
