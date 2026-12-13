@@ -130,5 +130,4 @@ body {
   transform: translate(-50%, -34px) scale(1.14);
   filter: drop-shadow(0 22px 20px rgba(0, 0, 0, 0.7));
 }
-.carrusel-activa { box-shadow: 0 0 0 1px rgb(217 27 96 / 0.35), 0 12px 34px -10px rgb(217 27 96 / 0.35); }
 @media (prefers-reduced-motion: reduce) { .carrusel-plato { transition: none; } }
