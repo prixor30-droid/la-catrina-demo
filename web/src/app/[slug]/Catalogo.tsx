@@ -44,6 +44,14 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
 
   const entrarAlMenu = () => {
     setIntro("saliendo");
+    // Mientras la cortina sube, el menu ya queda empezando desde el buscador hacia abajo
+    requestAnimationFrame(() => {
+      const b = document.getElementById("buscador-menu");
+      // offsetTop no cambia con la animacion (translate/scale) del fondo, a diferencia de getBoundingClientRect
+      let y = 0;
+      for (let e: HTMLElement | null = b; e; e = e.offsetParent as HTMLElement | null) y += e.offsetTop;
+      if (b) window.scrollTo({ top: y, behavior: "instant" });
+    });
     setTimeout(() => { introVista = true; setIntro("off"); }, 900);
   };
 
@@ -179,7 +187,7 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
       )}
 
       {/* Categorías y buscador */}
-      <div className="sticky top-0 z-20 border-b border-borde bg-fondo/90 backdrop-blur">
+      <div id="buscador-menu" className="sticky top-0 z-20 border-b border-borde bg-fondo/90 backdrop-blur">
         <div className="px-4 py-3 lg:flex lg:justify-end lg:px-6">
           <div className="relative lg:w-80">
             <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-texto/50" aria-hidden />
