@@ -4,7 +4,7 @@ import type { CuentaMesa, Item, Miembro, PedidoConItems, Producto, Restaurante, 
 import type { Backend, Cambios, LineaEnvio, Vista } from "./tipos";
 import { ruta } from "@/lib/ruta";
 
-const KEY = "catrina-demo-v6";
+const KEY = "catrina-demo-v12";
 const ROL_KEY = "catrina-demo-rol";
 
 type Almacen = { r: Restaurante; categorias: Categoria[]; productos: Producto[]; pedidos: PedidoConItems[]; equipo: Miembro[]; seq: number; mesas: { mesa: number; llamando: boolean }[] };
@@ -31,12 +31,12 @@ function semilla(): Almacen {
     { ...p("p2", "c1", "Tacos de birria x3", "Tres tacos de birria para acompañar con consomé.", 18000, 2), imagen_url: ruta("/img/tacos-birria-x3-recorte.webp") },
     { ...p("p3", "c1", "Taco individual de pollo", "Pollo desmechado con salsa verde, cebolla morada y cilantro.", 7000, 3), imagen_url: ruta("/img/taco-pollo-recorte.webp") },
     { ...p("p4", "c1", "Tacos de pollo x3", "Tres tacos de pollo desmechado con cebolla morada, y salsa verde y roja para acompañar.", 19000, 4), imagen_url: ruta("/img/tacos-pollo-x3-recorte.webp") },
-    { ...p("p5", "c2", "Burritos mixtos", "Tortilla grande rellena de carne, pollo, arroz, frijol negro y queso fundido.", 13000, 1), imagen_url: ruta("/img/burrito-mixto.webp") },
-    { ...p("p6", "c2", "Mega burrito mixto", "La versión gigante, desbordando carne, pollo, arroz, frijol y queso fundido.", 20000, 2), imagen_url: ruta("/img/mega-burrito.webp") },
-    { ...p("p7", "c3", "Quesadillas", "Tortilla dorada con queso fundido y relleno, con crema y salsa pico de gallo.", 18000, 1), imagen_url: ruta("/img/quesadillas.webp") },
-    { ...p("p8", "c3", "Birriamen", "Ramen en caldo rojo de birria con carne deshebrada, cebolla morada, cilantro y chile.", 10000, 2), imagen_url: ruta("/img/birriamen.webp") },
-    { ...p("p9", "c3", "Dorichingon", "Doritos cargados con carne, queso derretido, guacamole, crema, pico de gallo y jalapeños.", 10000, 3), imagen_url: ruta("/img/dorichingon.webp") },
-    { ...p("p10", "c3", "Meronachos", "Nachos gratinados con queso, guacamole, pico de gallo, crema y jalapeños.", 18000, 4), imagen_url: ruta("/img/meronachos.webp") },
+    { ...p("p5", "c2", "Burritos mixtos", "Tortilla grande rellena de carne, pollo, arroz, frijol negro y queso fundido.", 13000, 1), imagen_url: ruta("/img/burrito-mixto-recorte.webp") },
+    { ...p("p6", "c2", "Mega burrito mixto", "La versión gigante, desbordando carne, pollo, arroz, frijol y queso fundido.", 20000, 2), imagen_url: ruta("/img/mega-burrito-recorte.webp") },
+    { ...p("p7", "c3", "Quesadillas", "Tortilla dorada con queso fundido y relleno, con crema y salsa pico de gallo.", 18000, 1), imagen_url: ruta("/img/quesadillas-recorte.webp") },
+    { ...p("p8", "c3", "Birriamen", "Ramen en caldo rojo de birria con carne deshebrada, cebolla morada, cilantro y chile.", 10000, 2), imagen_url: ruta("/img/birriamen-recorte.webp") },
+    { ...p("p9", "c3", "Dorichingon", "Doritos cargados con carne, queso derretido, guacamole, crema, pico de gallo y jalapeños.", 10000, 3), imagen_url: ruta("/img/dorichingon-recorte.webp") },
+    { ...p("p10", "c3", "Meronachos", "Nachos gratinados con queso, guacamole, pico de gallo, crema y jalapeños.", 18000, 4), imagen_url: ruta("/img/meronachos-recorte.webp") },
   ];
   for (const id of ["p1", "p6", "p8"]) productos.find((x) => x.id === id)!.destacado = true;
   const equipo: Miembro[] = [
