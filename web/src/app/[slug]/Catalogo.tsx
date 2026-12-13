@@ -44,7 +44,7 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
 
   const entrarAlMenu = () => {
     setIntro("saliendo");
-    setTimeout(() => { introVista = true; setIntro("off"); }, 1180);
+    setTimeout(() => { introVista = true; setIntro("off"); }, 900);
   };
 
   const lineas = useMemo(

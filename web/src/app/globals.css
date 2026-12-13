@@ -58,11 +58,11 @@ body {
 .intro-ambiente { animation: intro-zoom 18s ease-in-out infinite; }
 .intro-cortina {
   will-change: transform;
-  transition: transform 1.15s cubic-bezier(0.77, 0, 0.175, 1);
+  transition: transform 0.85s linear;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95);
 }
 .intro-cortina.intro-salida { transform: translateY(-105%); pointer-events: none; }
-.intro-fondo { transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.95s ease; }
+.intro-fondo { transition: transform 0.85s linear, opacity 0.85s linear; }
 .intro-espera { transform: translateY(42px) scale(0.96); opacity: 0.35; }
 @media (prefers-reduced-motion: reduce) {
   .intro-1, .intro-2, .intro-linea, .intro-3, .intro-4 { animation: none; opacity: 1; }
