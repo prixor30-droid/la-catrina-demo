@@ -6,7 +6,7 @@ import { api } from "@/lib/datos";
 import { pesos } from "@/lib/formato";
 import { ruta } from "@/lib/ruta";
 import { Calavera, IconoCategoria } from "@/components/Iconos";
-import { Armchair, Bike, Receipt, Search, Star, Store, X } from "lucide-react";
+import { Armchair, Bike, GalleryHorizontal, List, Receipt, Search, Star, Store, X } from "lucide-react";
 import type { Categoria, CuentaMesa, Producto, Restaurante } from "@/lib/tipos";
 import VisorFoto from "./VisorFoto";
 import Bienvenida from "./Bienvenida";
@@ -29,6 +29,7 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
   const [cuenta, setCuenta] = useState<CuentaMesa | null>(null);
   const [verCuenta, setVerCuenta] = useState(false);
   const [categoria, setCategoria] = useState("todos");
+  const [vista, setVista] = useState<"lista" | "carrusel">("lista");
   const [busqueda, setBusqueda] = useState("");
   const [intro, setIntro] = useState<"on" | "saliendo" | "off">(r.slug === "lacatrina" && !introVista ? "on" : "off");
   const [entrega, setEntrega] = useState<"domicilio" | "recoger">("domicilio");
@@ -189,8 +190,16 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
 
       {/* Categorías y buscador */}
       <div id="buscador-menu" className="sticky top-0 z-20 border-b border-borde bg-fondo/90 backdrop-blur">
-        <div className="px-4 py-3 lg:flex lg:justify-end lg:px-6">
-          <div className="relative lg:w-80">
+        <div className="flex items-center gap-2 px-4 py-3 lg:justify-end lg:px-6">
+          <div role="group" aria-label="Forma de ver el menú" className="flex shrink-0 rounded-full bg-tarjeta p-1">
+            {([["lista", "Lista", List], ["carrusel", "Carrusel", GalleryHorizontal]] as const).map(([id, nombre, Icono]) => (
+              <button key={id} aria-pressed={vista === id} aria-label={nombre} title={nombre} onClick={() => setVista(id)}
+                className={`flex h-9 w-10 items-center justify-center rounded-full transition ${vista === id ? "bg-c1 text-white" : "text-texto/60 hover:text-texto"}`}>
+                <Icono size={18} aria-hidden />
+              </button>
+            ))}
+          </div>
+          <div className="relative min-w-0 flex-1 lg:w-80 lg:flex-none">
             <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-texto/50" aria-hidden />
             <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar tacos, birria, nachos…"
               aria-label="Buscar en el menú"
@@ -220,7 +229,7 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
                 <Calavera nombre={c.icono} size={26} className="shrink-0" />
                 {c.nombre} <span className="text-xs font-semibold text-texto/50">({items.length})</span>
               </h2>
-              {categoria !== "todos" && !q ? (
+              {vista === "carrusel" ? (
                 <Carrusel key={c.id} items={items} icono={c.icono} carrito={carrito} puedePedir={!!puedePedir} cambiar={cambiar}
                   onFoto={(p, origen) => setVisor({ p, origen })} />
               ) : (
@@ -334,18 +343,6 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
             <span>{pesos(subtotal)}</span>
           </button>
         )}
-        <nav aria-label="Categorías del menú" className="dock-vidrio no-scrollbar pointer-events-auto flex w-full max-w-md gap-1 overflow-x-auto rounded-full p-1.5">
-          {categorias.map((c) => {
-            const activa = categoria === c.id;
-            return (
-              <button key={c.id} aria-pressed={activa} onClick={() => setCategoria(activa ? "todos" : c.id)}
-                className={`flex min-h-[52px] min-w-[84px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-3 py-1.5 transition ${activa ? "dock-activo text-texto" : "text-texto/60 hover:text-texto"}`}>
-                <IconoCategoria nombre={c.icono} size={20} className={activa ? "text-c1" : ""} />
-                <span className="text-[11px] font-bold leading-none">{c.nombre}</span>
-              </button>
-            );
-          })}
-        </nav>
       </div>
 
       {/* Hoja de pedido */}
