@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { pesos } from "@/lib/formato";
 import { IconoCategoria } from "@/components/Iconos";
@@ -15,43 +15,96 @@ type Props = {
   onFoto: (p: Producto, origen: HTMLElement) => void;
 };
 
-// Carrusel de una categoría: un plato grande a la vez, se cambia deslizando o con las flechas.
+// Carrusel infinito de una categoría: se repite la lista tres veces y, al terminar de deslizar,
+// se salta en silencio a la copia del medio, así nunca se llega a un extremo.
 export default function Carrusel({ items, icono, carrito, puedePedir, cambiar, onFoto }: Props) {
   const pista = useRef<HTMLDivElement>(null);
-  const [actual, setActual] = useState(0);
+  const n = items.length;
+  const infinito = n > 1;
+  const lista = infinito ? [...items, ...items, ...items] : items;
+  const [pos, setPos] = useState(infinito ? n : 0); // posición dentro de la lista repetida
+  const [saltando, setSaltando] = useState(false);
+  const real = infinito ? pos % n : 0;
+
+  const centrar = (k: number) => {
+    const el = pista.current;
+    const hijo = el?.children[k] as HTMLElement | undefined;
+    return el && hijo ? hijo.offsetLeft - (el.clientWidth - hijo.clientWidth) / 2 : 0;
+  };
+
+  // Salto instantáneo (sin animaciones) a otra posición equivalente
+  const saltar = (k: number) => {
+    const el = pista.current;
+    if (!el) return;
+    setSaltando(true);
+    el.scrollTo({ left: centrar(k), behavior: "instant" });
+    setPos(k);
+    requestAnimationFrame(() => requestAnimationFrame(() => setSaltando(false)));
+  };
+
+  // Al abrir (o cambiar la lista) empieza en la copia del medio
+  useLayoutEffect(() => {
+    const el = pista.current;
+    if (!el) return;
+    const k = infinito ? n : 0;
+    el.scrollTo({ left: centrar(k), behavior: "instant" });
+    setPos(k);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [n]);
 
   useEffect(() => {
     const el = pista.current;
     if (!el) return;
+    let t: ReturnType<typeof setTimeout> | undefined;
     const alScroll = () => {
       const hijo = el.children[0] as HTMLElement | undefined;
       if (!hijo) return;
-      const paso = hijo.getBoundingClientRect().width + 12;
-      setActual(Math.max(0, Math.min(items.length - 1, Math.round(el.scrollLeft / paso))));
+      const paso = hijo.offsetWidth + 16;
+      const k = Math.max(0, Math.min(lista.length - 1, Math.round(el.scrollLeft / paso)));
+      setPos(k);
+      clearTimeout(t);
+      if (infinito) {
+        t = setTimeout(() => {
+          if (k < n) saltar(k + n);
+          else if (k >= 2 * n) saltar(k - n);
+        }, 120);
+      }
     };
     el.addEventListener("scroll", alScroll, { passive: true });
-    return () => el.removeEventListener("scroll", alScroll);
-  }, [items.length]);
+    return () => { el.removeEventListener("scroll", alScroll); clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [n]);
 
-  const ir = (i: number) => {
+  const ir = (k: number) => {
     const el = pista.current;
-    const hijo = el?.children[i] as HTMLElement | undefined;
-    if (!el || !hijo) return;
-    el.scrollTo({ left: hijo.offsetLeft - (el.clientWidth - hijo.clientWidth) / 2, behavior: "smooth" });
+    if (!el || k < 0 || k > lista.length - 1) return;
+    el.scrollTo({ left: centrar(k), behavior: "smooth" });
+  };
+  // Punto de abajo: ir por el camino más corto hacia ese plato
+  const irAlPlato = (i: number) => {
+    let d = i - real;
+    if (d > n / 2) d -= n;
+    if (d < -n / 2) d += n;
+    ir(pos + d);
   };
 
   return (
     <div className="relative -mx-4 lg:mx-0">
-      <div ref={pista} aria-roledescription="carrusel" className="no-scrollbar relative flex snap-x snap-mandatory overflow-x-auto pb-2 pt-32 before:w-[calc(9%-6px)] before:shrink-0 before:content-[''] after:w-[calc(9%-6px)] after:shrink-0 after:content-[''] lg:pt-60 lg:before:w-[calc(20%-6px)] lg:after:w-[calc(20%-6px)]">
-        {items.map((p, i) => {
+      <div className="relative">
+      {/* Marco fijo: no se mueve; lo que viaja al deslizar es el contenido de cada plato */}
+      <div aria-hidden className="pointer-events-none absolute left-1/2 top-32 bottom-2 w-[72%] -translate-x-1/2 rounded-3xl bg-tarjeta lg:top-60 lg:w-[60%]">
+        <div className="h-44 rounded-t-3xl bg-[radial-gradient(ellipse_at_center,#3a2b24,#1c1614_75%)]" />
+      </div>
+      <div ref={pista} aria-roledescription="carrusel" className={`no-scrollbar relative flex ${saltando ? "carrusel-sin-trans" : ""} snap-x snap-mandatory overflow-x-auto pb-2 pt-32 before:w-[calc(14%-8px)] before:shrink-0 before:content-[''] after:w-[calc(14%-8px)] after:shrink-0 after:content-[''] lg:pt-60 lg:before:w-[calc(20%-8px)] lg:after:w-[calc(20%-8px)]`}>
+        {lista.map((p, i) => {
           const cant = carrito[p.id] ?? 0;
           const recorte = !!p.imagen_url?.endsWith("-recorte.webp");
-          const activo = i === actual;
+          const activo = i === pos;
           return (
-            <article key={p.id} aria-label={`${i + 1} de ${items.length}`}
-              className={`relative mx-1.5 w-[82%] shrink-0 snap-center snap-always rounded-3xl bg-tarjeta transition-all duration-500 lg:w-[60%] ${activo ? "" : "scale-[0.93] opacity-60"} ${!p.disponible ? "grayscale" : ""}`}>
+            <article key={`${p.id}-${i}`} aria-hidden={infinito && (i < n || i >= 2 * n) ? true : undefined} aria-label={`${(infinito ? i % n : i) + 1} de ${n}`}
+              className={`relative mx-2 w-[72%] shrink-0 snap-center snap-always transition-all duration-500 lg:w-[60%] ${activo ? "" : "scale-[0.88] opacity-35"} ${!p.disponible ? "grayscale" : ""}`}>
               <div className="relative h-44">
-                <div className="absolute inset-0 overflow-hidden rounded-t-3xl bg-[radial-gradient(ellipse_at_center,#3a2b24,#1c1614_75%)]">
+                <div className="absolute inset-0 overflow-hidden rounded-t-3xl">
                   {p.imagen_url && !recorte && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={p.imagen_url} alt={p.nombre} className="h-full w-full object-cover" />
@@ -93,21 +146,22 @@ export default function Carrusel({ items, icono, carrito, puedePedir, cambiar, o
           );
         })}
       </div>
+      </div>
 
       {items.length > 1 && (
         <>
-          <button aria-label="Anterior" onClick={() => ir(actual - 1)} disabled={actual === 0}
-            className="absolute left-1 top-[28%] hidden h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur transition hover:bg-black/80 disabled:opacity-30 lg:flex">
+          <button aria-label="Anterior" onClick={() => ir(pos - 1)}
+            className="absolute left-1 top-[28%] hidden h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur transition hover:bg-black/80 lg:flex">
             <ChevronLeft size={22} />
           </button>
-          <button aria-label="Siguiente" onClick={() => ir(actual + 1)} disabled={actual === items.length - 1}
-            className="absolute right-1 top-[28%] hidden h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur transition hover:bg-black/80 disabled:opacity-30 lg:flex">
+          <button aria-label="Siguiente" onClick={() => ir(pos + 1)}
+            className="absolute right-1 top-[28%] hidden h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur transition hover:bg-black/80 lg:flex">
             <ChevronRight size={22} />
           </button>
           <div className="mt-2 flex justify-center gap-2" role="tablist" aria-label="Platos">
             {items.map((p, i) => (
-              <button key={p.id} role="tab" aria-selected={i === actual} aria-label={p.nombre} onClick={() => ir(i)}
-                className={`h-2 rounded-full transition-all ${i === actual ? "w-6 bg-c1" : "w-2 bg-white/25"}`} />
+              <button key={p.id} role="tab" aria-selected={i === real} aria-label={p.nombre} onClick={() => irAlPlato(i)}
+                className={`h-2 rounded-full transition-all ${i === real ? "w-6 bg-c1" : "w-2 bg-white/25"}`} />
             ))}
           </div>
         </>

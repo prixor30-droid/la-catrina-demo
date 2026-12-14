@@ -131,3 +131,5 @@ body {
   filter: drop-shadow(0 22px 20px rgba(0, 0, 0, 0.7));
 }
 @media (prefers-reduced-motion: reduce) { .carrusel-plato { transition: none; } }
+
+.carrusel-sin-trans, .carrusel-sin-trans * { transition: none !important; }
