@@ -24,6 +24,7 @@ export default function Carrusel({ items, icono, carrito, puedePedir, cambiar, o
   const lista = infinito ? [...items, ...items, ...items] : items;
   const [pos, setPos] = useState(infinito ? n : 0); // posición dentro de la lista repetida
   const [saltando, setSaltando] = useState(false);
+  const moverRef = useRef<() => void>(() => {});
   const real = infinito ? pos % n : 0;
 
   const centrar = (k: number) => {
@@ -49,6 +50,7 @@ export default function Carrusel({ items, icono, carrito, puedePedir, cambiar, o
     const k = infinito ? n : 0;
     el.scrollTo({ left: centrar(k), behavior: "instant" });
     setPos(k);
+    requestAnimationFrame(() => moverRef.current());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [n]);
 
@@ -59,9 +61,21 @@ export default function Carrusel({ items, icono, carrito, puedePedir, cambiar, o
     let tocando = false;
     let inicio = { sl: 0, k: 0 };
     const paso = () => ((el.children[0] as HTMLElement | undefined)?.offsetWidth ?? 1) + 16;
+    // Movimiento continuo: cada tarjeta recibe su distancia al centro (--d firmada, --a absoluta)
+    const mover = () => {
+      const p = paso();
+      for (const h of Array.from(el.children) as HTMLElement[]) {
+        const d = (h.offsetLeft + h.offsetWidth / 2 - el.scrollLeft - el.clientWidth / 2) / p;
+        const c = Math.max(-1.5, Math.min(1.5, d));
+        h.style.setProperty("--d", c.toFixed(3));
+        h.style.setProperty("--a", Math.min(1, Math.abs(c)).toFixed(3));
+      }
+    };
+    moverRef.current = mover;
     const limitar = (k: number) => Math.max(0, Math.min(lista.length - 1, k));
 
     const alScroll = () => {
+      mover();
       const k = limitar(Math.round(el.scrollLeft / paso()));
       setPos(k);
       clearTimeout(t);
@@ -118,11 +132,6 @@ export default function Carrusel({ items, icono, carrito, puedePedir, cambiar, o
 
   return (
     <div className="relative -mx-4 lg:mx-0">
-      <div className="relative">
-      {/* Marco fijo: no se mueve; lo que viaja al deslizar es el contenido de cada plato */}
-      <div aria-hidden className="pointer-events-none absolute left-1/2 top-32 bottom-2 w-[72%] -translate-x-1/2 rounded-3xl bg-tarjeta lg:top-60 lg:w-[60%]">
-        <div className="h-44 rounded-t-3xl bg-[radial-gradient(ellipse_at_center,#3a2b24,#1c1614_75%)]" />
-      </div>
       <div ref={pista} aria-roledescription="carrusel" className={`no-scrollbar relative flex ${saltando ? "carrusel-sin-trans" : ""} snap-x snap-mandatory overflow-x-auto pb-2 pt-32 before:w-[calc(14%-8px)] before:shrink-0 before:content-[''] after:w-[calc(14%-8px)] after:shrink-0 after:content-[''] lg:pt-60 lg:before:w-[calc(20%-8px)] lg:after:w-[calc(20%-8px)]`}>
         {lista.map((p, i) => {
           const cant = carrito[p.id] ?? 0;
@@ -130,9 +139,9 @@ export default function Carrusel({ items, icono, carrito, puedePedir, cambiar, o
           const activo = i === pos;
           return (
             <article key={`${p.id}-${i}`} aria-hidden={infinito && (i < n || i >= 2 * n) ? true : undefined} aria-label={`${(infinito ? i % n : i) + 1} de ${n}`}
-              className={`relative mx-2 w-[72%] shrink-0 snap-center snap-always transition-all duration-500 lg:w-[60%] ${activo ? "" : "scale-[0.88] opacity-35"} ${!p.disponible ? "grayscale" : ""}`}>
+              className={`carrusel-tarjeta relative mx-2 w-[72%] shrink-0 snap-center snap-always rounded-3xl bg-tarjeta lg:w-[60%] ${!p.disponible ? "grayscale" : ""}`}>
               <div className="relative h-44">
-                <div className="absolute inset-0 overflow-hidden rounded-t-3xl">
+                <div className="absolute inset-0 overflow-hidden rounded-t-3xl bg-[radial-gradient(ellipse_at_center,#3a2b24,#1c1614_75%)]">
                   {p.imagen_url && !recorte && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={p.imagen_url} alt={p.nombre} className="h-full w-full object-cover" />
@@ -173,7 +182,6 @@ export default function Carrusel({ items, icono, carrito, puedePedir, cambiar, o
             </article>
           );
         })}
-      </div>
       </div>
 
       {items.length > 1 && (
