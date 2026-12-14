@@ -56,22 +56,50 @@ export default function Carrusel({ items, icono, carrito, puedePedir, cambiar, o
     const el = pista.current;
     if (!el) return;
     let t: ReturnType<typeof setTimeout> | undefined;
+    let tocando = false;
+    let inicio = { sl: 0, k: 0 };
+    const paso = () => ((el.children[0] as HTMLElement | undefined)?.offsetWidth ?? 1) + 16;
+    const limitar = (k: number) => Math.max(0, Math.min(lista.length - 1, k));
+
     const alScroll = () => {
-      const hijo = el.children[0] as HTMLElement | undefined;
-      if (!hijo) return;
-      const paso = hijo.offsetWidth + 16;
-      const k = Math.max(0, Math.min(lista.length - 1, Math.round(el.scrollLeft / paso)));
+      const k = limitar(Math.round(el.scrollLeft / paso()));
       setPos(k);
       clearTimeout(t);
-      if (infinito) {
-        t = setTimeout(() => {
+      // Al quedar quieto: si no quedó centrado lo acomoda, y en el carrusel infinito salta a la copia del medio
+      t = setTimeout(() => {
+        if (tocando) return;
+        if (Math.abs(el.scrollLeft - centrar(k)) > 1.5) { el.scrollTo({ left: centrar(k), behavior: "smooth" }); return; }
+        if (infinito) {
           if (k < n) saltar(k + n);
           else if (k >= 2 * n) saltar(k - n);
-        }, 120);
-      }
+        }
+      }, 140);
+    };
+    const alTocar = () => {
+      tocando = true;
+      inicio = { sl: el.scrollLeft, k: Math.round(el.scrollLeft / paso()) };
+    };
+    // Sensibilidad: un arrastre corto (7% de la tarjeta) ya cambia de plato
+    const alSoltar = () => {
+      tocando = false;
+      const p = paso();
+      const delta = el.scrollLeft - inicio.sl;
+      let k = Math.round(el.scrollLeft / p);
+      if (k === inicio.k && Math.abs(delta) > p * 0.07) k = inicio.k + Math.sign(delta);
+      k = limitar(k);
+      if (Math.abs(el.scrollLeft - centrar(k)) > 1) el.scrollTo({ left: centrar(k), behavior: "smooth" });
     };
     el.addEventListener("scroll", alScroll, { passive: true });
-    return () => { el.removeEventListener("scroll", alScroll); clearTimeout(t); };
+    el.addEventListener("touchstart", alTocar, { passive: true });
+    el.addEventListener("touchend", alSoltar, { passive: true });
+    el.addEventListener("touchcancel", alSoltar, { passive: true });
+    return () => {
+      el.removeEventListener("scroll", alScroll);
+      el.removeEventListener("touchstart", alTocar);
+      el.removeEventListener("touchend", alSoltar);
+      el.removeEventListener("touchcancel", alSoltar);
+      clearTimeout(t);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [n]);
 
