@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/datos";
 import { pesos } from "@/lib/formato";
@@ -30,6 +30,33 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
   const [verCuenta, setVerCuenta] = useState(false);
   const [categoria, setCategoria] = useState("todos");
   const [vista, setVista] = useState<"lista" | "carrusel">("lista");
+
+  // Logo flotante: empieza grande en el encabezado y, al bajar, viaja hasta la esquina del buscador
+  const logoHeroRef = useRef<HTMLDivElement>(null);
+  const logoEsquinaRef = useRef<HTMLDivElement>(null);
+  const logoFlotanteRef = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    if (r.slug !== "lacatrina") return;
+    let raf = 0;
+    const mover = () => {
+      raf = 0;
+      const a = logoHeroRef.current, b = logoEsquinaRef.current, el = logoFlotanteRef.current;
+      if (!a || !b || !el) return;
+      const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, window.scrollY / (ra.height * 0.8)));
+      const e = p * p * (3 - 2 * p);
+      const l = (x: number, y: number) => x + (y - x) * e;
+      el.style.width = `${l(ra.width, rb.width)}px`;
+      el.style.height = `${l(ra.height, rb.height)}px`;
+      el.style.transform = `translate(${l(ra.left, rb.left)}px, ${l(ra.top, rb.top)}px)`;
+      el.style.opacity = "1";
+    };
+    const pedir = () => { if (!raf) raf = requestAnimationFrame(mover); };
+    mover();
+    window.addEventListener("scroll", pedir, { passive: true });
+    window.addEventListener("resize", pedir);
+    return () => { window.removeEventListener("scroll", pedir); window.removeEventListener("resize", pedir); if (raf) cancelAnimationFrame(raf); };
+  }, [r.slug]);
   const [busqueda, setBusqueda] = useState("");
   const [intro, setIntro] = useState<"on" | "saliendo" | "off">(r.slug === "lacatrina" && !introVista ? "on" : "off");
   const [entrega, setEntrega] = useState<"domicilio" | "recoger">("domicilio");
@@ -148,8 +175,9 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
           // Banner con el logo y la ambientación (solo La Catrina por ahora; luego será un campo por restaurante)
           <h1 className="relative">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={ruta("/img/banner-catrina.webp")} alt={`${r.nombre} ${r.subtitulo}`} className="h-[22rem] w-full object-cover object-center sm:h-[26rem] lg:h-[33rem]" />
+            <img src={ruta("/img/banner-catrina-sin-logo.webp")} alt={`${r.nombre} ${r.subtitulo}`} className="h-[22rem] w-full object-cover object-center sm:h-[26rem] lg:h-[33rem]" />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[30%] bg-gradient-to-t from-fondo via-fondo/75 to-transparent" />
+            <div ref={logoHeroRef} aria-hidden className="pointer-events-none absolute left-1/2 top-[44%] aspect-[864/840] w-[min(68vw,17rem)] -translate-x-1/2 -translate-y-1/2 sm:w-[19rem] lg:w-[25rem]" />
           </h1>
         ) : (
           <div className="px-6 pt-8">
@@ -205,8 +233,7 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
               aria-label="Buscar en el menú"
               className="min-h-[42px] w-full rounded-full bg-tarjeta py-1.5 pl-10 pr-[5.5rem] text-sm placeholder:text-texto/40 focus:outline-none focus:ring-1 focus:ring-c1/70" />
             {r.slug === "lacatrina" && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={ruta("/img/medallon-catrina.webp")} alt="" aria-hidden className="pointer-events-none absolute -right-1 top-0 z-10 h-[78px] w-auto object-cover drop-shadow-[0_8px_10px_rgba(0,0,0,0.65)]" style={{ aspectRatio: "864 / 840" }} />
+              <div ref={logoEsquinaRef} aria-hidden className="pointer-events-none absolute -right-1 top-0 h-[78px]" style={{ aspectRatio: "864 / 840" }} />
             )}
             {busqueda && (
               <button onClick={() => setBusqueda("")} aria-label="Limpiar búsqueda" className="absolute right-[5.2rem] top-1/2 -translate-y-1/2 p-1 text-texto/60">
@@ -348,6 +375,12 @@ export default function Catalogo({ restaurante: r, categorias, productos, mesa }
           </button>
         )}
       </div>
+
+      {r.slug === "lacatrina" && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img ref={logoFlotanteRef} src={ruta("/img/medallon-catrina.webp")} alt="" aria-hidden
+          className="pointer-events-none fixed left-0 top-0 z-[25] max-w-none object-cover opacity-0 drop-shadow-[0_8px_10px_rgba(0,0,0,0.65)]" />
+      )}
 
       {/* Hoja de pedido */}
       {mesa && abierto && cuenta?.abierta && (
