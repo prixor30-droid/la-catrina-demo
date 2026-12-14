@@ -41,15 +41,15 @@ export default function Carrusel({ items, icono, carrito, puedePedir, cambiar, o
   };
 
   return (
-    <div className="relative -mx-4 [container-type:inline-size] lg:mx-0">
-      <div ref={pista} aria-roledescription="carrusel" className="no-scrollbar relative flex snap-x snap-mandatory gap-3 overflow-x-auto px-[9cqw] pb-2 pt-32 lg:px-[20cqw]">
+    <div className="relative -mx-4 lg:mx-0">
+      <div ref={pista} aria-roledescription="carrusel" className="no-scrollbar relative flex snap-x snap-mandatory overflow-x-auto pb-2 pt-32 before:w-[calc(9%-6px)] before:shrink-0 before:content-[''] after:w-[calc(9%-6px)] after:shrink-0 after:content-[''] lg:pt-60 lg:before:w-[calc(20%-6px)] lg:after:w-[calc(20%-6px)]">
         {items.map((p, i) => {
           const cant = carrito[p.id] ?? 0;
           const recorte = !!p.imagen_url?.endsWith("-recorte.webp");
           const activo = i === actual;
           return (
             <article key={p.id} aria-label={`${i + 1} de ${items.length}`}
-              className={`relative w-[82cqw] shrink-0 snap-center rounded-3xl bg-tarjeta transition-all duration-500 lg:w-[60cqw] ${activo ? "" : "scale-[0.93] opacity-60"} ${!p.disponible ? "grayscale" : ""}`}>
+              className={`relative mx-1.5 w-[82%] shrink-0 snap-center snap-always rounded-3xl bg-tarjeta transition-all duration-500 lg:w-[60%] ${activo ? "" : "scale-[0.93] opacity-60"} ${!p.disponible ? "grayscale" : ""}`}>
               <div className="relative h-44">
                 <div className="absolute inset-0 overflow-hidden rounded-t-3xl bg-[radial-gradient(ellipse_at_center,#3a2b24,#1c1614_75%)]">
                   {p.imagen_url && !recorte && (
